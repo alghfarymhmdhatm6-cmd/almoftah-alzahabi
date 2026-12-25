@@ -1,0 +1,3283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#9a6f1a" />
+  <meta name="description" content="تحويل الكلام المكتوب بخط اليد إلى صفحات A4 منسقة للطباعة وWord مع ترويسة الاستاذ حاتم في العربي هو المفتاح الذهبي - 01004635149" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="المفتاح الذهبي" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./icons/favicon-64.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <title>المفتاح الذهبي — محوّل خط اليد ومنسّق صفحات الأستاذ حاتم</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style id="standalone-theme">
+    :root {
+      --background: #f5f3ee;
+      --content: #faf9f6;
+      --card: #ffffff;
+      --border: #e2ddd2;
+      --card-border: #e2ddd2;
+      --foreground: #1e2024;
+      --muted-foreground: #646a75;
+      --placeholder: #9ca3af;
+      --primary: #9a6f1a;
+      --primary-foreground: #ffffff;
+      --secondary: #efeae0;
+      --secondary-foreground: #27272a;
+      --error: #dc2626;
+    }
+
+    .app-topbar {
+      padding-top: max(10px, env(safe-area-inset-top));
+    }
+    .install-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(15, 23, 42, 0.58);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .install-modal-backdrop.open {
+      display: flex;
+    }
+    .install-modal {
+      width: 100%;
+      max-width: 390px;
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+      direction: rtl;
+      text-align: right;
+    }
+    .install-modal-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .install-modal-head img {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      flex-shrink: 0;
+    }
+    .install-steps {
+      margin: 10px 0 14px 0;
+      padding-right: 18px;
+      line-height: 1.85;
+      font-size: 13.5px;
+    }
+    @media print {
+      .install-modal-backdrop { display: none !important; }
+    }
+  </style>
+  <style id="core-styles">
+    /* Reset & Base — relies strictly on host semantic tokens inside preview; standalone export injects :root palette */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: "Cairo", "Tajawal", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      background: var(--background);
+      color: var(--foreground);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 12px;
+      padding: 10px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #c59b27 0%, #9a6f1a 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(154, 111, 26, 0.28);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: var(--foreground);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--secondary);
+      border-color: var(--border);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #9a6f1a;
+      border-color: #875f14;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #845e13;
+      border-color: #704f0e;
+    }
+
+    .btn-soft {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--border);
+    }
+
+    .btn-soft:hover {
+      filter: brightness(0.96);
+    }
+
+    .btn-danger {
+      color: var(--error);
+      border-color: var(--border);
+      background: transparent;
+    }
+
+    .btn-danger:hover {
+      background: var(--secondary);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 7px;
+    }
+
+    .btn-icon {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+    }
+
+    .btn-recording {
+      background: #b91c1c;
+      border-color: #991b1b;
+      color: #ffffff;
+      animation: pulse-rec 1.3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-rec {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.4); }
+      50% { box-shadow: 0 0 0 6px rgba(185, 28, 28, 0); }
+    }
+
+    /* Mobile navigation tabs */
+    .mobile-tabs {
+      display: none;
+      gap: 4px;
+      padding: 6px 10px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+
+    .mobile-tab {
+      flex: 1 0 auto;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .mobile-tab.active {
+      background: var(--secondary);
+      color: var(--foreground);
+      border-color: var(--border);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(360px, 460px) minmax(0, 1fr);
+      flex: 1;
+      min-height: 0;
+    }
+
+    /* Right Control Panel (RTL first column) */
+    .editor-pane {
+      background: var(--card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .panel-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 10px 0 10px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      background: var(--card);
+    }
+
+    .panel-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px 10px 12px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted-foreground);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .panel-tab:hover {
+      color: var(--foreground);
+    }
+
+    .panel-tab.active {
+      color: var(--foreground);
+      border-bottom-color: #b08222;
+    }
+
+    .panel-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .tab-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tab-section.active {
+      display: flex;
+    }
+
+    /* Cards & Groups inside panel */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--foreground);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      font-weight: 400;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      font-size: 13px;
+    }
+
+    .input::placeholder, .editor-textarea::placeholder {
+      color: var(--placeholder);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 2px 0;
+    }
+
+    .section-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--content);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--foreground);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Info / Notice Banners */
+    .notice {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--secondary);
+      color: var(--foreground);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .notice-warn {
+      border-color: rgba(180, 125, 22, 0.45);
+      background: rgba(180, 125, 22, 0.09);
+    }
+
+    .notice-err {
+      border-color: rgba(220, 38, 38, 0.45);
+      background: rgba(220, 38, 38, 0.08);
+    }
+
+    .notice-ok {
+      border-color: rgba(22, 163, 74, 0.45);
+      background: rgba(22, 163, 74, 0.08);
+    }
+
+    /* Editor Toolbar & Textarea */
+    .fmt-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      background: var(--content);
+    }
+
+    .fmt-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      white-space: nowrap;
+    }
+
+    .fmt-btn:hover {
+      background: var(--secondary);
+    }
+
+    .editor-textarea {
+      width: 100%;
+      min-height: 290px;
+      resize: vertical;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 0 0 10px 10px;
+      background: var(--background);
+      color: var(--foreground);
+      font-family: "Amiri", "Cairo", "Traditional Arabic", "Geeza Pro", Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.9;
+      direction: rtl;
+      text-align: right;
+    }
+
+    .editor-stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted-foreground);
+    }
+
+    .editor-quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Compact pinned image reference inside editor tab when photo exists */
+    .mini-ref-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--background);
+    }
+
+    .mini-ref-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: var(--content);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .mini-ref-view {
+      max-height: 170px;
+      overflow: auto;
+      position: relative;
+      text-align: center;
+      background: #1f242b;
+    }
+
+    .mini-ref-view img {
+      max-width: 100%;
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* OCR / Image Upload Area */
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      background: var(--content);
+      transition: border-color 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: #b08222;
+      background: rgba(176, 130, 34, 0.06);
+    }
+
+    .dropzone-icon {
+      color: #b08222;
+      margin-bottom: 6px;
+    }
+
+    .dropzone-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 4px 0;
+    }
+
+    .dropzone-sub {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      margin: 0;
+    }
+
+    .thumbs-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .thumb-item {
+      position: relative;
+      flex: 0 0 68px;
+      height: 82px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #111;
+      cursor: pointer;
+    }
+
+    .thumb-item.active {
+      border-color: #b08222;
+      box-shadow: 0 0 0 2px rgba(176, 130, 34, 0.25);
+    }
+
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .thumb-idx {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 12px;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    .image-stage-wrap {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--content);
+    }
+
+    .image-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+    }
+
+    .image-stage {
+      position: relative;
+      height: 280px;
+      overflow: auto;
+      background: #22262c;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 10px;
+      user-select: none;
+    }
+
+    .image-stage img {
+      max-width: none;
+      transform-origin: center center;
+      transition: filter 0.15s ease;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      border-radius: 4px;
+    }
+
+    .reading-ruler {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 28px;
+      border-top: 2px solid #eab308;
+      border-bottom: 2px solid #eab308;
+      background: rgba(234, 179, 8, 0.14);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .image-stage.ruler-on .reading-ruler {
+      display: block;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .range-row input[type="range"] {
+      flex: 1;
+      accent-color: #b08222;
+    }
+
+    .range-val {
+      min-width: 42px;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted-foreground);
+      direction: ltr;
+    }
+
+    /* Template Selector Cards */
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .style-choice {
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 6px;
+      background: var(--background);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .style-choice:hover {
+      background: var(--secondary);
+    }
+
+    .style-choice.active {
+      border-color: #b08222;
+      box-shadow: 0 0 0 2px rgba(176, 130, 34, 0.2);
+      background: rgba(176, 130, 34, 0.06);
+    }
+
+    .style-mini {
+      width: 100%;
+      height: 30px;
+      border-radius: 4px;
+      background: #fff;
+      border: 1px solid #d4d4d8;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+    }
+
+    .style-mini span {
+      display: block;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 13px;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #b08222;
+      cursor: pointer;
+    }
+
+    /* Accordion */
+    details.acc {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--content);
+      overflow: hidden;
+    }
+
+    details.acc summary {
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--foreground);
+    }
+
+    details.acc summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.acc summary::after {
+      content: "▾";
+      font-size: 12px;
+      color: var(--muted-foreground);
+      transition: transform 0.15s ease;
+    }
+
+    details.acc[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .acc-body {
+      padding: 0 12px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Left Preview Area */
+    .preview-pane {
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 16px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .preview-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 20px 14px 40px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    /* Page Wrapper for CSS scaling without reflow */
+    .page-slot {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* Real Printable A4 Sheet (always crisp white paper!) */
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      color: #1a1a1a;
+      position: absolute;
+      top: 0;
+      right: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      direction: rtl;
+      text-align: right;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16), 0 1px 4px rgba(0, 0, 0, 0.08);
+      border-radius: 2px;
+      transform-origin: top right;
+      --paper-accent: #9a6f1a;
+      --paper-accent-dark: #6e4e10;
+      --paper-accent-soft: #faf5e8;
+      --paper-accent-border: #c9a24b;
+      --paper-ink: #1a1e24;
+      --paper-muted: #525866;
+    }
+
+    .a4-page.bw-mode {
+      --paper-accent: #111111;
+      --paper-accent-dark: #000000;
+      --paper-accent-soft: #f4f4f5;
+      --paper-accent-border: #333333;
+      --paper-ink: #111111;
+      --paper-muted: #404040;
+    }
+
+    .a4-page.with-frame::before {
+      content: "";
+      position: absolute;
+      inset: 7mm;
+      border: 1.5pt solid var(--paper-accent-border);
+      outline: 0.6pt solid var(--paper-accent-border);
+      outline-offset: -3pt;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .a4-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .a4-watermark span {
+      font-family: "Amiri", "Traditional Arabic", "Cairo", serif;
+      font-size: 46pt;
+      font-weight: 700;
+      color: var(--paper-accent);
+      opacity: 0.055;
+      transform: rotate(-30deg);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .a4-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+
+    /* Repeating Page Header Templates */
+    .p-header {
+      flex-shrink: 0;
+      margin-bottom: 5mm;
+    }
+
+    /* Style 1: Royal Gold Frame (Default) */
+    .p-header.tpl-royal {
+      border: 1.6pt solid var(--paper-accent-border);
+      border-radius: 6pt;
+      background: linear-gradient(180deg, var(--paper-accent-soft) 0%, #ffffff 100%);
+      padding: 4mm 5mm 3.5mm 5mm;
+      text-align: center;
+      position: relative;
+    }
+
+    .p-header.tpl-royal::after {
+      content: "";
+      position: absolute;
+      inset: 2pt;
+      border: 0.6pt solid var(--paper-accent-border);
+      border-radius: 4pt;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .p-header.tpl-royal .ph-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3mm;
+    }
+
+    .p-header.tpl-royal .ph-title {
+      font-family: "Amiri", "Traditional Arabic", "Cairo", "Geeza Pro", serif;
+      font-size: 18pt;
+      font-weight: 700;
+      color: var(--paper-accent-dark);
+      line-height: 1.35;
+      margin: 0;
+    }
+
+    .p-header.tpl-royal .ph-sub {
+      font-size: 10.5pt;
+      color: var(--paper-muted);
+      margin-top: 1mm;
+      font-weight: 600;
+    }
+
+    .p-header.tpl-royal .ph-phone-wrap {
+      margin-top: 2mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3mm;
+    }
+
+    .p-header.tpl-royal .ph-line {
+      flex: 1;
+      max-width: 28mm;
+      height: 0.8pt;
+      background: var(--paper-accent-border);
+    }
+
+    .p-header.tpl-royal .ph-phone {
+      display: inline-flex;
+      align-items: center;
+      gap: 1.6mm;
+      padding: 0.8mm 3.5mm;
+      border-radius: 20pt;
+      border: 0.8pt solid var(--paper-accent-border);
+      background: #ffffff;
+      color: var(--paper-ink);
+      font-size: 11.5pt;
+      font-weight: 700;
+      direction: ltr;
+      letter-spacing: 0.8pt;
+      font-family: "Cairo", "Segoe UI", Arial, sans-serif;
+    }
+
+    /* Style 2: Formal Academic Bar */
+    .p-header.tpl-formal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4mm;
+      padding-bottom: 3mm;
+      border-bottom: 2.2pt double var(--paper-accent);
+    }
+
+    .p-header.tpl-formal .ph-main {
+      display: flex;
+      align-items: center;
+      gap: 2.5mm;
+      min-width: 0;
+    }
+
+    .p-header.tpl-formal .ph-title {
+      font-family: "Cairo", "Traditional Arabic", "Geeza Pro", Arial, sans-serif;
+      font-size: 14.5pt;
+      font-weight: 800;
+      color: var(--paper-accent-dark);
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .p-header.tpl-formal .ph-sub {
+      font-size: 10pt;
+      color: var(--paper-muted);
+      margin-top: 0.5mm;
+    }
+
+    .p-header.tpl-formal .ph-phone {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 1.5mm;
+      padding: 1.5mm 3.5mm;
+      border-radius: 4pt;
+      background: var(--paper-accent-soft);
+      border: 0.9pt solid var(--paper-accent-border);
+      color: var(--paper-ink);
+      font-size: 11.5pt;
+      font-weight: 700;
+      direction: ltr;
+      letter-spacing: 0.6pt;
+    }
+
+    /* Style 3: Minimal Photocopy Header */
+    .p-header.tpl-minimal {
+      text-align: center;
+      padding-bottom: 2.5mm;
+      border-bottom: 1.2pt solid var(--paper-ink);
+    }
+
+    .p-header.tpl-minimal .ph-title {
+      font-size: 15pt;
+      font-weight: 700;
+      color: var(--paper-ink);
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .p-header.tpl-minimal .ph-sub {
+      font-size: 10pt;
+      color: var(--paper-muted);
+      margin-top: 0.5mm;
+    }
+
+    .p-header.tpl-minimal .ph-phone {
+      margin-top: 1mm;
+      font-size: 11.5pt;
+      font-weight: 700;
+      color: var(--paper-ink);
+      direction: ltr;
+      letter-spacing: 0.9pt;
+    }
+
+    .ph-key-icon {
+      color: var(--paper-accent);
+      flex-shrink: 0;
+    }
+
+    /* Page Body Content */
+    .p-body {
+      flex: 1;
+      overflow: hidden;
+      color: var(--paper-ink);
+    }
+
+    .p-body.lined {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent calc(var(--line-step) - 1px),
+        #e2e8f0 calc(var(--line-step) - 1px),
+        #e2e8f0 var(--line-step)
+      );
+      background-position: 0 2px;
+    }
+
+    .blk-h1 {
+      font-weight: 800;
+      font-size: 1.38em;
+      line-height: 1.45;
+      color: var(--paper-accent-dark);
+      text-align: center;
+      margin: 0 0 0.45em 0;
+      padding: 0.18em 0.5em;
+      border-bottom: 1.5pt solid var(--paper-accent-border);
+      display: block;
+    }
+
+    .blk-h2 {
+      font-weight: 700;
+      font-size: 1.15em;
+      line-height: 1.45;
+      color: var(--paper-accent-dark);
+      margin: 0.55em 0 0.3em 0;
+      padding-right: 0.45em;
+      border-right: 3pt solid var(--paper-accent);
+    }
+
+    .blk-p {
+      margin: 0 0 0.42em 0;
+      text-align: justify;
+      text-justify: inter-word;
+      word-wrap: break-word;
+    }
+
+    .blk-ul, .blk-ol {
+      margin: 0 0 0.3em 0;
+      padding-right: 1.35em;
+      position: relative;
+      text-align: justify;
+      word-wrap: break-word;
+    }
+
+    .blk-ul::before {
+      content: "◆";
+      position: absolute;
+      right: 0.15em;
+      top: 0;
+      color: var(--paper-accent);
+      font-size: 0.78em;
+    }
+
+    .blk-ol .ol-num {
+      position: absolute;
+      right: 0;
+      top: 0;
+      font-weight: 700;
+      color: var(--paper-accent-dark);
+    }
+
+    .blk-callout {
+      margin: 0.42em 0;
+      padding: 0.45em 0.7em;
+      background: var(--paper-accent-soft);
+      border-right: 3.5pt solid var(--paper-accent);
+      border-radius: 4pt;
+      color: var(--paper-ink);
+      font-weight: 600;
+      word-wrap: break-word;
+    }
+
+    .blk-verse {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6mm;
+      margin: 0.38em 0;
+      padding: 0.25em 0.4em;
+      font-family: "Amiri", "Traditional Arabic", "Geeza Pro", serif;
+      font-weight: 700;
+      color: var(--paper-ink);
+    }
+
+    .blk-verse .shatr-1 {
+      text-align: center;
+      border-left: 0.8pt dashed var(--paper-accent-border);
+      padding-left: 3mm;
+    }
+
+    .blk-verse .shatr-2 {
+      text-align: center;
+    }
+
+    .blk-spacer {
+      height: 0.65em;
+    }
+
+    /* Repeating Page Footer */
+    .p-footer {
+      flex-shrink: 0;
+      margin-top: 4mm;
+      padding-top: 2mm;
+      border-top: 0.8pt solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4mm;
+      font-size: 9.5pt;
+      color: var(--paper-muted);
+    }
+
+    .p-footer-num {
+      font-weight: 700;
+      color: var(--paper-accent-dark);
+      white-space: nowrap;
+    }
+
+    /* Hidden Offscreen Measurement Sandbox */
+    #measure-sandbox {
+      position: fixed;
+      top: -99999px;
+      right: -99999px;
+      visibility: hidden;
+      pointer-events: none;
+      direction: rtl;
+      text-align: right;
+      background: #fff;
+      color: #1a1a1a;
+    }
+
+    /* Toast */
+    .toast-root {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #18181b;
+      color: #fafafa;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Empty Preview Hint */
+    .empty-sheet-hint {
+      text-align: center;
+      color: #9ca3af;
+      margin-top: 35mm;
+      font-size: 14pt;
+    }
+
+    /* Progress bar for batch OCR */
+    .progress-bar {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #b08222;
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1024px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .editor-pane {
+        border-left: none;
+      }
+
+      .mobile-tabs {
+        display: flex;
+      }
+
+      .panel-tabs {
+        display: none;
+      }
+
+      body[data-mobile-view="preview"] .editor-pane {
+        display: none;
+      }
+
+      body[data-mobile-view="editor"] .preview-pane,
+      body[data-mobile-view="ocr"] .preview-pane,
+      body[data-mobile-view="settings"] .preview-pane {
+        display: none;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .hide-sm {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .app-topbar {
+        padding: 8px 10px;
+      }
+
+      .btn {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+
+      .row-2, .style-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .style-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Print Styles — Exact Crisp A4 Pages */
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        height: auto !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .app-topbar,
+      .mobile-tabs,
+      .editor-pane,
+      .preview-toolbar,
+      .toast-root,
+      #measure-sandbox {
+        display: none !important;
+      }
+
+      .workspace,
+      .preview-pane,
+      .preview-scroll {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+      }
+
+      .page-slot {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .page-slot:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .a4-page {
+        transform: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body data-mobile-view="editor">
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="app-topbar">
+      <div class="brand">
+        <div class="brand-mark" style="overflow:hidden;padding:0;background:#0f1d28;" aria-hidden="true">
+          <img src="./icons/icon-192.png" alt="المفتاح الذهبي" style="width:100%;height:100%;object-fit:cover;display:block;" />
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">المفتاح الذهبي — منسّق الصفحات</h1>
+          <div class="brand-sub">تحويل خط اليد إلى صفحات A4 مطبوعة باسم الأستاذ حاتم</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-install-app" class="btn btn-soft" type="button" title="إضافة التطبيق كأيقونة على شاشة التليفون">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span>تثبيت كأيقونة</span>
+        </button>
+        <button id="btn-download-app" class="btn btn-soft hide-sm" type="button" title="تحميل نسخة HTML مستقلة تشتغل على الكمبيوتر">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>تحميل HTML</span>
+        </button>
+        <button id="btn-export-word" class="btn" type="button" title="تصدير ملف Word بترويسة ثابتة في كل صفحة">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>Word</span>
+        </button>
+        <button id="btn-print" class="btn btn-primary" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>طباعة / PDF</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Switcher -->
+    <nav class="mobile-tabs" aria-label="أقسام البرنامج">
+      <button type="button" class="mobile-tab" data-mtab="ocr">صورة الخط</button>
+      <button type="button" class="mobile-tab active" data-mtab="editor">النص والتنسيق</button>
+      <button type="button" class="mobile-tab" data-mtab="settings">الترويسة والصفحة</button>
+      <button type="button" class="mobile-tab" data-mtab="preview">معاينة الصفحات (<span id="m-page-count">2</span>)</button>
+    </nav>
+
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- Editor / OCR / Settings Pane -->
+      <aside class="editor-pane">
+        <div class="panel-tabs" role="tablist">
+          <button type="button" class="panel-tab" role="tab" data-tab="ocr">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            صورة خط اليد (OCR)
+          </button>
+          <button type="button" class="panel-tab active" role="tab" data-tab="editor">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            المحرر
+          </button>
+          <button type="button" class="panel-tab" role="tab" data-tab="settings">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            الترويسة والصفحة
+          </button>
+        </div>
+
+        <div class="panel-body">
+          <!-- TAB 1: Handwriting Image & OCR -->
+          <section id="tab-ocr" class="tab-section">
+            <div id="dropzone" class="dropzone" role="button" tabindex="0">
+              <div class="dropzone-icon">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <p class="dropzone-title">ارفع صور الورق المكتوب بخط اليد</p>
+              <p class="dropzone-sub">اضغط لاختيار صورة أو أكثر، أو اسحبها هنا، أو الصق بـ Ctrl+V</p>
+              <input id="file-input" type="file" accept="image/*" multiple hidden />
+            </div>
+
+            <div id="thumbs-strip" class="thumbs-strip" style="display:none;"></div>
+
+            <div id="image-workspace" style="display:none; flex-direction:column; gap:10px;">
+              <div class="image-stage-wrap">
+                <div class="image-toolbar">
+                  <div style="display:flex; gap:4px; align-items:center;">
+                    <button id="btn-img-rot-l" class="btn btn-sm btn-icon" type="button" title="تدوير يسار">↺</button>
+                    <button id="btn-img-rot-r" class="btn btn-sm btn-icon" type="button" title="تدوير يمين">↻</button>
+                    <button id="btn-img-zoom-out" class="btn btn-sm btn-icon" type="button" title="تصغير">−</button>
+                    <button id="btn-img-zoom-in" class="btn btn-sm btn-icon" type="button" title="تكبير">+</button>
+                    <button id="btn-img-ruler" class="btn btn-sm" type="button" title="مسطرة متابعة السطر">مسطرة السطر</button>
+                  </div>
+                  <div style="display:flex; gap:4px; align-items:center;">
+                    <button id="btn-img-enhance" class="btn btn-sm" type="button" title="تحسين وضوح الحبر">وضوح الحبر</button>
+                    <button id="btn-img-del" class="btn btn-sm btn-danger" type="button" title="حذف الصورة">حذف</button>
+                  </div>
+                </div>
+                <div id="image-stage" class="image-stage">
+                  <div id="reading-ruler" class="reading-ruler"></div>
+                  <img id="active-image" alt="صورة خط اليد" />
+                </div>
+              </div>
+
+              <div class="section-card">
+                <div class="range-row">
+                  <label for="img-contrast">التباين</label>
+                  <input id="img-contrast" type="range" min="70" max="260" value="100" />
+                  <span id="img-contrast-val" class="range-val">100%</span>
+                </div>
+                <div class="range-row">
+                  <label for="img-brightness">الإضاءة</label>
+                  <input id="img-brightness" type="range" min="60" max="170" value="100" />
+                  <span id="img-brightness-val" class="range-val">100%</span>
+                </div>
+              </div>
+
+              <div class="section-card">
+                <h3 class="section-title">استخراج النص تلقائياً (الذكاء الاصطناعي)</h3>
+                <div class="row-2">
+                  <button id="btn-ocr-one" class="btn btn-primary" type="button">قراءة هذه الصورة</button>
+                  <button id="btn-ocr-all" class="btn btn-soft" type="button">قراءة كل الصور</button>
+                </div>
+                <div class="toggle-row" style="padding:2px 0;">
+                  <label for="ocr-diacritics">الحفاظ على التشكيل (إن وجد)</label>
+                  <input id="ocr-diacritics" type="checkbox" checked />
+                </div>
+                <div class="toggle-row" style="padding:2px 0;">
+                  <label for="ocr-pagebreak">إضافة فاصل صفحة بين كل صورة</label>
+                  <input id="ocr-pagebreak" type="checkbox" checked />
+                </div>
+                <div id="ocr-progress-wrap" style="display:none;">
+                  <div class="progress-bar"><div id="ocr-progress-fill" class="progress-fill"></div></div>
+                </div>
+                <div id="ocr-status"></div>
+              </div>
+            </div>
+
+            <details id="api-details" class="acc">
+              <summary>إعداد مفتاح Gemini لقراءة خط اليد تلقائياً (مجاني)</summary>
+              <div class="acc-body">
+                <div class="notice">
+                  لأعلى دقة في قراءة <strong>خط اليد العربي والمصري</strong>، يستخدم البرنامج خدمة Gemini Vision مباشرة من جهازك (المفتاح يُحفظ محلياً في متصفحك فقط ولا يُرسل لأي طرف ثالث).
+                  <br />
+                  ملاحظة: لو ظهرت رسالة تمنع الاتصال داخل نافذة المعاينة، اضغط زر <strong>تحميل البرنامج</strong> أعلى الشاشة وافتح الملف في متصفح Chrome أو Edge على جهازك.
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="gemini-key">مفتاح Gemini API</label>
+                  <input id="gemini-key" class="input" type="password" dir="ltr" placeholder="AIza..." autocomplete="off" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="gemini-model">النموذج</label>
+                  <select id="gemini-model" class="select" dir="ltr">
+                    <option value="gemini-2.5-flash">gemini-2.5-flash (الأدق والأسرع)</option>
+                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                    <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                  </select>
+                </div>
+                <div style="font-size:12px; color:var(--muted-foreground);">
+                  يمكنك الحصول على مفتاح مجاني من موقع Google AI Studio خلال دقيقة واحدة.
+                </div>
+              </div>
+            </details>
+
+            <div class="notice notice-warn">
+              <strong>بدائل سريعة بدون مفتاح API:</strong><br />
+              • ارفع الصورة هنا ثم انتقل لتبويب <strong>المحرر</strong> لتظهر أمامك أثناء الكتابة.<br />
+              • أو استخدم زر <strong>الإملاء الصوتي</strong> داخل المحرر واقرأ الورقة بصوتك بالعربي المصري.
+            </div>
+          </section>
+
+          <!-- TAB 2: Text Editor -->
+          <section id="tab-editor" class="tab-section active">
+            <!-- Quick reference image appears here automatically when an image is uploaded -->
+            <div id="mini-ref-card" class="mini-ref-card" style="display:none;">
+              <div class="mini-ref-head">
+                <span>صورة المرجع (<span id="mini-ref-label">1</span>)</span>
+                <div style="display:flex; gap:6px;">
+                  <button id="btn-mini-ocr" class="btn btn-sm btn-primary" type="button">استخراج بالذكاء</button>
+                  <button id="btn-mini-open-ocr" class="btn btn-sm" type="button">تكبير</button>
+                </div>
+              </div>
+              <div class="mini-ref-view">
+                <img id="mini-ref-img" alt="صورة خط اليد للمتابعة" />
+              </div>
+            </div>
+
+            <div class="editor-quick-actions">
+              <button id="btn-voice" class="btn btn-sm btn-soft" type="button" title="إملاء صوتي باللغة العربية">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                <span id="voice-label">إملاء صوتي</span>
+              </button>
+              <button id="btn-cleanup" class="btn btn-sm" type="button" title="ترتيب المسافات وعلامات الترقيم العربية تلقائياً">تنظيف النص</button>
+              <button id="btn-copy-text" class="btn btn-sm" type="button">نسخ</button>
+              <button id="btn-load-sample" class="btn btn-sm" type="button">مثال جاهز</button>
+              <button id="btn-clear-text" class="btn btn-sm btn-danger" type="button">مسح الكل</button>
+            </div>
+
+            <div class="field-group" style="gap:0;">
+              <div class="fmt-toolbar" aria-label="أدوات تنسيق النص">
+                <button class="fmt-btn" type="button" data-fmt="h1" title="عنوان رئيسي"># عنوان</button>
+                <button class="fmt-btn" type="button" data-fmt="h2" title="عنوان فرعي">## فرعي</button>
+                <button class="fmt-btn" type="button" data-fmt="bold" title="خط عريض"><strong>عريض</strong></button>
+                <button class="fmt-btn" type="button" data-fmt="bullet" title="قائمة نقطية">◆ نقطة</button>
+                <button class="fmt-btn" type="button" data-fmt="number" title="قائمة مرقمة">1. ترقيم</button>
+                <button class="fmt-btn" type="button" data-fmt="callout" title="صندوق قاعدة أو ملاحظة ذهبية">قاعدة</button>
+                <button class="fmt-btn" type="button" data-fmt="verse" title="بيت شعر شطرين">بيت شعر</button>
+                <button class="fmt-btn" type="button" data-fmt="break" title="البدء في صفحة جديدة">فاصل صفحة</button>
+              </div>
+              <textarea id="doc-editor" class="editor-textarea" placeholder="اكتب هنا أو الصق النص المستخرج من خط اليد...&#10;&#10;استخدم # للعنوان الرئيسي، ## للعنوان الفرعي، > لصندوق القاعدة، و || بين شطري بيت الشعر، و --- لصفحة جديدة."></textarea>
+            </div>
+
+            <div class="editor-stats">
+              <span>الكلمات: <strong id="stat-words">0</strong> • الحروف: <strong id="stat-chars">0</strong></span>
+              <span>عدد الصفحات: <strong id="stat-pages">0</strong> • حفظ تلقائي ✓</span>
+            </div>
+
+            <div class="notice">
+              <strong>اختصارات التنسيق السريع:</strong><br />
+              <code># عنوان</code> عنوان الدرس &nbsp;|&nbsp;
+              <code>## فرعي</code> عنوان قسم &nbsp;|&nbsp;
+              <code>&gt; قاعدة</code> صندوق ذهبي<br />
+              <code>الشطر الأول || الشطر الثاني</code> بيت شعر &nbsp;|&nbsp;
+              <code>---</code> صفحة جديدة
+            </div>
+          </section>
+
+          <!-- TAB 3: Header & Page Formatting -->
+          <section id="tab-settings" class="tab-section">
+            <div class="section-card">
+              <h3 class="section-title">الترويسة أعلى كل صفحة</h3>
+              <div class="field-group">
+                <label class="field-label" for="hdr-title">النص الرئيسي (يتكرر في كل صفحة)</label>
+                <input id="hdr-title" class="input" type="text" value="الاستاذ حاتم في العربي هو المفتاح الذهبي" />
+              </div>
+              <div class="row-2">
+                <div class="field-group">
+                  <label class="field-label" for="hdr-phone">رقم الهاتف</label>
+                  <input id="hdr-phone" class="input" type="text" dir="ltr" value="01004635149" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="hdr-sub">عنوان فرعي (اختياري)</label>
+                  <input id="hdr-sub" class="input" type="text" placeholder="مثال: الصف الثالث الثانوي" />
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label">تصميم الترويسة</label>
+                <div class="style-grid" id="hdr-style-grid">
+                  <button type="button" class="style-choice active" data-style="royal">
+                    <div class="style-mini" style="border:1.5px solid #c9a24b; background:#faf5e8;">
+                      <span style="width:72%; background:#8a6214;"></span>
+                      <span style="width:42%; background:#c9a24b;"></span>
+                    </div>
+                    <span>ذهبي ملكي</span>
+                  </button>
+                  <button type="button" class="style-choice" data-style="formal">
+                    <div class="style-mini" style="border-bottom:2px double #9a6f1a; align-items:flex-end;">
+                      <span style="width:68%; background:#8a6214;"></span>
+                      <span style="width:36%; background:#a3a3a3;"></span>
+                    </div>
+                    <span>رسمي أنيق</span>
+                  </button>
+                  <button type="button" class="style-choice" data-style="minimal">
+                    <div class="style-mini" style="border-bottom:1.5px solid #111;">
+                      <span style="width:70%; background:#111;"></span>
+                      <span style="width:38%; background:#555;"></span>
+                    </div>
+                    <span>بسيط للتصوير</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="toggle-row">
+                <label for="opt-bw">وضع أبيض وأسود (مثالي لماكينة التصوير)</label>
+                <input id="opt-bw" type="checkbox" />
+              </div>
+            </div>
+
+            <div class="section-card">
+              <h3 class="section-title">الخط وتخطيط الصفحة (A4)</h3>
+              <div class="row-2">
+                <div class="field-group">
+                  <label class="field-label" for="opt-font">نوع الخط</label>
+                  <select id="opt-font" class="select">
+                    <option value="naskh">نسخ كلاسيكي (Amiri / Traditional)</option>
+                    <option value="modern">حديث واضح (Cairo / Tahoma)</option>
+                    <option value="clean">ملازم عريض (Arial / Geeza)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="opt-margin">الهوامش</label>
+                  <select id="opt-margin" class="select">
+                    <option value="compact">ضيق (أكثر كلاماً في الصفحة)</option>
+                    <option value="normal" selected>متوسط (مريح للعين)</option>
+                    <option value="wide">واسع</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="range-row">
+                <label for="opt-size">حجم الخط</label>
+                <input id="opt-size" type="range" min="11" max="22" step="0.5" value="14.5" />
+                <span id="opt-size-val" class="range-val">14.5pt</span>
+              </div>
+
+              <div class="range-row">
+                <label for="opt-lh">تباعد السطور</label>
+                <input id="opt-lh" type="range" min="1.5" max="2.6" step="0.05" value="2.0" />
+                <span id="opt-lh-val" class="range-val">2.00</span>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="toggle-row">
+                <label for="opt-frame">إطار خارجي أنيق حول الصفحة</label>
+                <input id="opt-frame" type="checkbox" checked />
+              </div>
+              <div class="toggle-row">
+                <label for="opt-lined">سطور خفيفة (شكل كراسة)</label>
+                <input id="opt-lined" type="checkbox" />
+              </div>
+              <div class="toggle-row">
+                <label for="opt-watermark">علامة مائية خفيفة (المفتاح الذهبي)</label>
+                <input id="opt-watermark" type="checkbox" />
+              </div>
+            </div>
+
+            <div class="section-card">
+              <h3 class="section-title">التذييل وترقيم الصفحات</h3>
+              <div class="toggle-row">
+                <label for="opt-footer-num">إظهار رقم الصفحة أسفل كل صفحة</label>
+                <input id="opt-footer-num" type="checkbox" checked />
+              </div>
+              <div class="row-2">
+                <div class="field-group">
+                  <label class="field-label" for="opt-num-style">شكل الأرقام</label>
+                  <select id="opt-num-style" class="select">
+                    <option value="ar">عربي (١، ٢، ٣)</option>
+                    <option value="en">إنجليزي (1, 2, 3)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="ftr-text">عبارة التذييل</label>
+                  <input id="ftr-text" class="input" type="text" value="مع أطيب التمنيات بالتوفيق والنجاح" />
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Live A4 Preview Pane -->
+      <section class="preview-pane" aria-label="معاينة الصفحات المطبوعة">
+        <div class="preview-toolbar">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <strong id="preview-page-info">صفحتان (A4)</strong>
+            <span style="color:var(--muted-foreground);">الترويسة تُكتب أعلى كل صفحة تلقائياً</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button id="btn-zoom-out" class="btn btn-sm btn-icon" type="button" title="تصغير المعاينة">−</button>
+            <span id="zoom-label" style="min-width:44px; text-align:center; font-variant-numeric:tabular-nums; direction:ltr;">Fit</span>
+            <button id="btn-zoom-in" class="btn btn-sm btn-icon" type="button" title="تكبير المعاينة">+</button>
+            <button id="btn-zoom-fit" class="btn btn-sm" type="button">ملاءمة العرض</button>
+          </div>
+        </div>
+
+        <div id="preview-scroll" class="preview-scroll">
+          <div id="pages-container" style="display:flex; flex-direction:column; align-items:center; gap:22px; width:100%;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Offscreen measurement box for exact A4 pagination -->
+  <div id="measure-sandbox"></div>
+  <div id="toast-root" class="toast-root"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MM_TO_PX = 96 / 25.4;
+      const A4_W_MM = 210;
+      const A4_H_MM = 297;
+      const STORAGE_KEY = "hatem_golden_key_studio_v1";
+
+      const FONT_STACKS = {
+        naskh: '"Amiri", "Traditional Arabic", "Sakkal Majalla", "Noto Naskh Arabic", "Geeza Pro", "Times New Roman", serif',
+        modern: '"Cairo", "Tajawal", "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif',
+        clean: '"Segoe UI", "Geeza Pro", Arial, Tahoma, sans-serif'
+      };
+
+      const MARGINS_MM = {
+        compact: { x: 12, top: 11, bottom: 11 },
+        normal: { x: 16, top: 13, bottom: 13 },
+        wide: { x: 22, top: 16, bottom: 16 }
+      };
+
+      const DEFAULT_TEXT = [
+        "# درس: الجملة الاسمية وأركانها",
+        "",
+        "تُعَدُّ الجملة الاسمية أحد الأركان الأساسية في قواعد اللغة العربية، وهي الجملة التي تبدأ باسم صريح أو مؤول بالصريح، وتتكون من ركنين أساسيين لا يتم المعنى إلا بهما.",
+        "",
+        "## أولاً: المبتدأ والخبر",
+        "> قاعدة ذهبية: المبتدأ والخبر مرفوعان دائماً، وتختلف علامة الرفع باختلاف نوع الاسم (مفرد، مثنى، جمع مذكر سالم، جمع تكسير).",
+        "",
+        "- **المبتدأ:** هو الاسم المرفوع الذي نبدأ به الجملة ونتحدث عنه.",
+        "- **الخبر:** هو الجزء الذي يتمم معنى المبتدأ ويخبرنا عنه.",
+        "",
+        "## ثانياً: أنواع الخبر",
+        "1. **الخبر المفرد:** وهو ما ليس جملة ولا شبه جملة، مثل: (العلمُ نورٌ).",
+        "2. **الخبر الجملة:** ينقسم إلى جملة اسمية وجملة فعلية، ويُشترط وجود رابط يربطها بالمبتدأ.",
+        "3. **الخبر شبه الجملة:** ويتكون من الجار والمجرور أو الظرف، مثل: (الكتابُ فوقَ المكتبِ).",
+        "",
+        "---",
+        "",
+        "# تدريبات وتطبيقات على الدرس",
+        "",
+        "تأمل قول الشاعر في قيمة العلم والأدب، ثم استخرج المبتدأ والخبر وبين نوع كل منهما:",
+        "",
+        "العلمُ يرفعُ بيتاً لا عمادَ لهُ || والجهلُ يهدمُ بيتَ العزِّ والشرفِ",
+        "",
+        "## أسئلة للمناقشة في الحصة",
+        "1. استخرج من البيت السابق مبتدأً وحدد علامة إعرابه.",
+        "2. بين نوع الخبر في شطري البيت، ثم حوله إلى خبر مفرد.",
+        "3. أعرب ما تحته خط إعراباً تاماً: (المجتهدون **متفوقون** في دراستهم).",
+        "",
+        "> تذكّر دائماً: الإتقان في اللغة العربية يبدأ بالفهم السليم للقاعدة ثم التطبيق المستمر عليها."
+      ].join("\n");
+
+      const DEFAULT_STATE = {
+        text: DEFAULT_TEXT,
+        hdrTitle: "الاستاذ حاتم في العربي هو المفتاح الذهبي",
+        hdrPhone: "01004635149",
+        hdrSub: "",
+        hdrStyle: "royal",
+        bwMode: false,
+        fontKey: "naskh",
+        marginKey: "normal",
+        fontSizePt: 14.5,
+        lineHeight: 2.0,
+        frame: true,
+        lined: false,
+        watermark: false,
+        footerNum: true,
+        numStyle: "ar",
+        footerText: "مع أطيب التمنيات بالتوفيق والنجاح",
+        geminiKey: "",
+        geminiModel: "gemini-2.5-flash",
+        ocrDiacritics: true,
+        ocrPagebreak: true
+      };
+
+      let state = loadState();
+      let images = []; // { id, name, dataUrl, rotation, contrast, brightness, zoom }
+      let activeImgIndex = -1;
+      let zoomMode = "fit"; // "fit" or numeric scale
+      let renderedPageCount = 0;
+      let paginateTimer = null;
+      let recognition = null;
+      let isRecording = false;
+      let isOcrBusy = false;
+
+      // Elements
+      const el = (id) => document.getElementById(id);
+      const editorEl = el("doc-editor");
+      const pagesContainer = el("pages-container");
+      const previewScroll = el("preview-scroll");
+      const sandbox = el("measure-sandbox");
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return Object.assign({}, DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          return Object.assign({}, DEFAULT_STATE, parsed);
+        } catch (e) {
+          return Object.assign({}, DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // ignore storage quota errors
+        }
+      }
+
+      function showToast(msg) {
+        const root = el("toast-root");
+        const t = document.createElement("div");
+        t.className = "toast";
+        t.textContent = msg;
+        root.appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = "0";
+          t.style.transition = "opacity 0.25s ease";
+          setTimeout(() => t.remove(), 260);
+        }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function formatInline(raw) {
+        let s = escapeHtml(raw);
+        s = s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+        return s;
+      }
+
+      function toArabicDigits(n) {
+        const map = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
+        return String(n).replace(/\d/g, (d) => map[Number(d)]);
+      }
+
+      function fmtNum(n) {
+        return state.numStyle === "ar" ? toArabicDigits(n) : String(n);
+      }
+
+      function keyIconSvg(size) {
+        return (
+          '<svg class="ph-key-icon" width="' + size + '" height="' + size +
+          '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+          '<circle cx="8" cy="12" r="4.5"></circle>' +
+          '<path d="M12.5 12H21"></path><path d="M18 12v3.5"></path><path d="M21 12v2.5"></path></svg>'
+        );
+      }
+
+      function phoneIconSvg(size) {
+        return (
+          '<svg width="' + size + '" height="' + size +
+          '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' +
+          '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
+        );
+      }
+
+      function buildHeaderHtml() {
+        const title = escapeHtml(state.hdrTitle || "");
+        const phone = escapeHtml(state.hdrPhone || "");
+        const sub = escapeHtml(state.hdrSub || "");
+        const subHtml = sub ? '<div class="ph-sub">' + sub + "</div>" : "";
+
+        if (state.hdrStyle === "formal") {
+          return (
+            '<div class="p-header tpl-formal">' +
+              '<div class="ph-main">' +
+                keyIconSvg(20) +
+                '<div>' +
+                  '<div class="ph-title">' + title + "</div>" +
+                  subHtml +
+                "</div>" +
+              "</div>" +
+              (phone ? '<div class="ph-phone">' + phoneIconSvg(13) + "<span>" + phone + "</span></div>" : "") +
+            "</div>"
+          );
+        }
+
+        if (state.hdrStyle === "minimal") {
+          return (
+            '<div class="p-header tpl-minimal">' +
+              '<div class="ph-title">' + title + "</div>" +
+              subHtml +
+              (phone ? '<div class="ph-phone">' + phone + "</div>" : "") +
+            "</div>"
+          );
+        }
+
+        // royal (default)
+        return (
+          '<div class="p-header tpl-royal">' +
+            '<div class="ph-title-row">' +
+              keyIconSvg(18) +
+              '<div class="ph-title">' + title + "</div>" +
+              keyIconSvg(18) +
+            "</div>" +
+            subHtml +
+            (phone
+              ? '<div class="ph-phone-wrap">' +
+                  '<span class="ph-line"></span>' +
+                  '<div class="ph-phone">' + phoneIconSvg(12) + "<span>" + phone + "</span></div>" +
+                  '<span class="ph-line"></span>' +
+                "</div>"
+              : "") +
+          "</div>"
+        );
+      }
+
+      function buildFooterHtml(pageNum, totalPages) {
+        const left = state.footerNum
+          ? '<span class="p-footer-num">صفحة ' + fmtNum(pageNum) + " من " + fmtNum(totalPages) + "</span>"
+          : "<span></span>";
+        const right = state.footerText
+          ? "<span>" + escapeHtml(state.footerText) + "</span>"
+          : "<span></span>";
+        if (!state.footerNum && !state.footerText) return "";
+        return '<div class="p-footer">' + right + left + "</div>";
+      }
+
+      // Parse user text into typed blocks
+      function parseBlocks(text) {
+        const lines = (text || "").replace(/\r\n/g, "\n").split("\n");
+        const blocks = [];
+        for (let i = 0; i < lines.length; i++) {
+          const line = lines[i];
+          const trimmed = line.trim();
+
+          if (!trimmed) {
+            if (blocks.length > 0 && blocks[blocks.length - 1].type !== "spacer" && blocks[blocks.length - 1].type !== "break") {
+              blocks.push({ type: "spacer" });
+            }
+            continue;
+          }
+
+          if (/^(?:---+|\*\*\*+|===+)$/.test(trimmed)) {
+            blocks.push({ type: "break" });
+            continue;
+          }
+
+          if (trimmed.startsWith("## ")) {
+            blocks.push({ type: "h2", text: trimmed.slice(3).trim() });
+            continue;
+          }
+
+          if (trimmed.startsWith("# ")) {
+            blocks.push({ type: "h1", text: trimmed.slice(2).trim() });
+            continue;
+          }
+
+          if (trimmed.startsWith("> ")) {
+            blocks.push({ type: "callout", text: trimmed.slice(2).trim() });
+            continue;
+          }
+
+          // Poetry verse line: "شطر أول || شطر ثاني"
+          if (trimmed.includes("||")) {
+            const parts = trimmed.split("||");
+            if (parts.length >= 2) {
+              blocks.push({ type: "verse", p1: parts[0].trim(), p2: parts.slice(1).join(" ").trim() });
+              continue;
+            }
+          }
+
+          const ulMatch = trimmed.match(/^[-*•◆]\s+(.+)$/);
+          if (ulMatch) {
+            blocks.push({ type: "ul", text: ulMatch[1] });
+            continue;
+          }
+
+          const olMatch = trimmed.match(/^([0-9٠-٩]+)[\.\)\-]\s+(.+)$/);
+          if (olMatch) {
+            blocks.push({ type: "ol", num: olMatch[1], text: olMatch[2] });
+            continue;
+          }
+
+          blocks.push({ type: "p", text: trimmed });
+        }
+
+        while (blocks.length > 0 && blocks[blocks.length - 1].type === "spacer") {
+          blocks.pop();
+        }
+        return blocks;
+      }
+
+      function renderBlockHtml(blk) {
+        switch (blk.type) {
+          case "h1": return '<div class="blk-h1">' + formatInline(blk.text) + "</div>";
+          case "h2": return '<div class="blk-h2">' + formatInline(blk.text) + "</div>";
+          case "p": return '<p class="blk-p">' + formatInline(blk.text) + "</p>";
+          case "ul": return '<div class="blk-ul">' + formatInline(blk.text) + "</div>";
+          case "ol": return '<div class="blk-ol"><span class="ol-num">' + escapeHtml(blk.num) + ".</span>" + formatInline(blk.text) + "</div>";
+          case "callout": return '<div class="blk-callout">' + formatInline(blk.text) + "</div>";
+          case "verse":
+            return '<div class="blk-verse"><div class="shatr-1">' + formatInline(blk.p1) + '</div><div class="shatr-2">' + formatInline(blk.p2) + "</div></div>";
+          case "spacer": return '<div class="blk-spacer"></div>';
+          default: return "";
+        }
+      }
+
+      // True DOM Pagination Engine
+      function renderPages() {
+        const margin = MARGINS_MM[state.marginKey] || MARGINS_MM.normal;
+        const fontFamily = FONT_STACKS[state.fontKey] || FONT_STACKS.naskh;
+        const bodyWidthPx = (A4_W_MM - margin.x * 2) * MM_TO_PX;
+        const pageHeightPx = A4_H_MM * MM_TO_PX;
+        const innerHeightPx = pageHeightPx - (margin.top + margin.bottom) * MM_TO_PX;
+
+        // Configure sandbox to match exact page inner typography
+        sandbox.style.width = bodyWidthPx + "px";
+        sandbox.style.fontFamily = fontFamily;
+        sandbox.style.fontSize = state.fontSizePt + "pt";
+        sandbox.style.lineHeight = String(state.lineHeight);
+
+        // Measure header height
+        sandbox.innerHTML = buildHeaderHtml();
+        const hdrH = sandbox.firstElementChild ? sandbox.firstElementChild.getBoundingClientRect().height + 5 * MM_TO_PX : 0;
+
+        // Measure footer height
+        const ftrSample = buildFooterHtml(1, 1);
+        sandbox.innerHTML = ftrSample;
+        const ftrH = ftrSample && sandbox.firstElementChild ? sandbox.firstElementChild.getBoundingClientRect().height + 4 * MM_TO_PX : 0;
+
+        const maxBodyH = Math.max(120, innerHeightPx - hdrH - ftrH - 6);
+
+        // Clear sandbox & build active measurement body
+        const measureBody = document.createElement("div");
+        measureBody.style.width = bodyWidthPx + "px";
+        measureBody.style.fontFamily = fontFamily;
+        measureBody.style.fontSize = state.fontSizePt + "pt";
+        measureBody.style.lineHeight = String(state.lineHeight);
+        sandbox.innerHTML = "";
+        sandbox.appendChild(measureBody);
+
+        const queue = parseBlocks(state.text);
+        const pages = [[]];
+        let currentPage = pages[0];
+
+        function appendMeasured(html) {
+          const wrap = document.createElement("div");
+          wrap.innerHTML = html;
+          const node = wrap.firstElementChild;
+          if (node) measureBody.appendChild(node);
+          return node;
+        }
+
+        function currentHeight() {
+          return measureBody.scrollHeight;
+        }
+
+        function startNewPage() {
+          measureBody.innerHTML = "";
+          currentPage = [];
+          pages.push(currentPage);
+        }
+
+        function trySplitLongBlock(blk, remainingSlots) {
+          if (blk.type !== "p" && blk.type !== "callout" && blk.type !== "ul" && blk.type !== "ol") {
+            return null;
+          }
+          const words = blk.text.split(/\s+/);
+          if (words.length < 8) return null;
+
+          let lo = 1;
+          let hi = words.length - 1;
+          let best = 0;
+
+          while (lo <= hi) {
+            const mid = (lo + hi) >> 1;
+            const part = Object.assign({}, blk, { text: words.slice(0, mid).join(" ") });
+            const tempNode = appendMeasured(renderBlockHtml(part));
+            const fits = currentHeight() <= maxBodyH;
+            if (tempNode) tempNode.remove();
+
+            if (fits) {
+              best = mid;
+              lo = mid + 1;
+            } else {
+              hi = mid - 1;
+            }
+          }
+
+          if (best < 4) return null;
+          return {
+            first: Object.assign({}, blk, { text: words.slice(0, best).join(" ") }),
+            rest: Object.assign({}, blk, { type: blk.type === "ul" || blk.type === "ol" ? "p" : blk.type, text: words.slice(best).join(" ") })
+          };
+        }
+
+        while (queue.length > 0) {
+          const blk = queue.shift();
+
+          if (blk.type === "break") {
+            if (currentPage.length > 0) startNewPage();
+            continue;
+          }
+
+          if (blk.type === "spacer" && currentPage.length === 0) {
+            continue;
+          }
+
+          const html = renderBlockHtml(blk);
+          const node = appendMeasured(html);
+          const fits = currentHeight() <= maxBodyH;
+
+          if (fits) {
+            // Avoid orphaned heading at very bottom of page if next block won't fit at all
+            if ((blk.type === "h1" || blk.type === "h2") && queue.length > 0 && currentPage.length > 0) {
+              const nextPeek = queue[0];
+              if (nextPeek.type !== "break") {
+                const nextNode = appendMeasured(renderBlockHtml(nextPeek));
+                const bothFit = currentHeight() <= maxBodyH;
+                if (nextNode) nextNode.remove();
+                if (!bothFit) {
+                  if (node) node.remove();
+                  startNewPage();
+                  queue.unshift(blk);
+                  continue;
+                }
+              }
+            }
+            currentPage.push(html);
+          } else {
+            if (node) node.remove();
+            if (currentPage.length === 0) {
+              // Block itself is taller than a whole page — split or force it
+              const split = trySplitLongBlock(blk);
+              if (split) {
+                currentPage.push(renderBlockHtml(split.first));
+                startNewPage();
+                queue.unshift(split.rest);
+              } else {
+                currentPage.push(html);
+                if (queue.length > 0) startNewPage();
+              }
+            } else {
+              const split = trySplitLongBlock(blk);
+              if (split) {
+                currentPage.push(renderBlockHtml(split.first));
+                startNewPage();
+                queue.unshift(split.rest);
+              } else {
+                startNewPage();
+                if (blk.type !== "spacer") {
+                  queue.unshift(blk);
+                }
+              }
+            }
+          }
+        }
+
+        // Remove empty trailing page if accidental break
+        while (pages.length > 1 && pages[pages.length - 1].length === 0) {
+          pages.pop();
+        }
+
+        const total = pages.length;
+        renderedPageCount = total;
+
+        const lineStepPx = state.fontSizePt * (96 / 72) * state.lineHeight;
+        const pageClasses = ["a4-page"];
+        if (state.bwMode) pageClasses.push("bw-mode");
+        if (state.frame) pageClasses.push("with-frame");
+
+        const headerHtml = buildHeaderHtml();
+        const wmHtml = state.watermark ? '<div class="a4-watermark"><span>المفتاح الذهبي</span></div>' : "";
+
+        const htmlOut = pages.map((items, idx) => {
+          const bodyHtml = items.length > 0
+            ? items.join("")
+            : '<div class="empty-sheet-hint">اكتب النص في المحرر أو ارفع صورة خط اليد لعرضه هنا منسقاً</div>';
+          return (
+            '<div class="page-slot">' +
+              '<article class="' + pageClasses.join(" ") + '">' +
+                wmHtml +
+                '<div class="a4-inner" style="padding:' + margin.top + "mm " + margin.x + "mm " + margin.bottom + 'mm ' + margin.x + 'mm;">' +
+                  headerHtml +
+                  '<div class="p-body' + (state.lined ? " lined" : "") + '" style="font-family:' + fontFamily.replace(/"/g, "'") +
+                    ";font-size:" + state.fontSizePt + "pt;line-height:" + state.lineHeight +
+                    ";--line-step:" + lineStepPx.toFixed(2) + 'px;">' +
+                    bodyHtml +
+                  "</div>" +
+                  buildFooterHtml(idx + 1, total) +
+                "</div>" +
+              "</article>" +
+            "</div>"
+          );
+        }).join("");
+
+        pagesContainer.innerHTML = htmlOut;
+        updateStats();
+        applyPreviewZoom();
+      }
+
+      function scheduleRender() {
+        clearTimeout(paginateTimer);
+        paginateTimer = setTimeout(renderPages, 90);
+      }
+
+      function updateStats() {
+        const trimmed = (state.text || "").trim();
+        const words = trimmed ? trimmed.split(/\s+/).length : 0;
+        const chars = (state.text || "").length;
+        el("stat-words").textContent = fmtNum(words);
+        el("stat-chars").textContent = fmtNum(chars);
+        el("stat-pages").textContent = fmtNum(renderedPageCount);
+        el("m-page-count").textContent = fmtNum(renderedPageCount);
+
+        let info;
+        if (renderedPageCount === 1) info = "صفحة واحدة (A4)";
+        else if (renderedPageCount === 2) info = "صفحتان (A4)";
+        else info = fmtNum(renderedPageCount) + " صفحات (A4)";
+        el("preview-page-info").textContent = info;
+      }
+
+      function applyPreviewZoom() {
+        const a4W = A4_W_MM * MM_TO_PX;
+        const a4H = A4_H_MM * MM_TO_PX;
+        const availW = Math.max(260, previewScroll.clientWidth - 32);
+        let scale;
+        if (zoomMode === "fit") {
+          scale = Math.min(1, availW / a4W);
+          el("zoom-label").textContent = Math.round(scale * 100) + "%";
+        } else {
+          scale = Math.max(0.3, Math.min(1.5, Number(zoomMode)));
+          el("zoom-label").textContent = Math.round(scale * 100) + "%";
+        }
+
+        const slots = pagesContainer.querySelectorAll(".page-slot");
+        slots.forEach((slot) => {
+          const page = slot.querySelector(".a4-page");
+          slot.style.width = (a4W * scale) + "px";
+          slot.style.height = (a4H * scale) + "px";
+          if (page) {
+            page.style.transform = "scale(" + scale + ")";
+          }
+        });
+      }
+
+      // Tabs & Mobile Navigation
+      function setDesktopTab(tabName) {
+        document.querySelectorAll(".panel-tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.tab === tabName);
+        });
+        document.querySelectorAll(".tab-section").forEach((s) => {
+          s.classList.toggle("active", s.id === "tab-" + tabName);
+        });
+      }
+
+      function setMobileView(view) {
+        document.body.setAttribute("data-mobile-view", view);
+        document.querySelectorAll(".mobile-tab").forEach((b) => {
+          b.classList.toggle("active", b.dataset.mtab === view);
+        });
+        if (view === "ocr" || view === "editor" || view === "settings") {
+          setDesktopTab(view);
+        }
+        if (view === "preview") {
+          setTimeout(applyPreviewZoom, 40);
+        }
+      }
+
+      // Text formatting toolbar actions
+      function insertFormatting(fmt) {
+        const start = editorEl.selectionStart;
+        const end = editorEl.selectionEnd;
+        const val = editorEl.value;
+        const sel = val.slice(start, end);
+
+        let before = "";
+        let after = "";
+        let insert = "";
+
+        if (fmt === "h1") {
+          insert = sel ? "# " + sel : "# عنوان الدرس";
+        } else if (fmt === "h2") {
+          insert = sel ? "## " + sel : "## عنوان فرعي";
+        } else if (fmt === "bold") {
+          insert = "**" + (sel || "كلمة هامة") + "**";
+        } else if (fmt === "bullet") {
+          insert = sel ? sel.split("\n").map((l) => "- " + l).join("\n") : "- نقطة جديدة";
+        } else if (fmt === "number") {
+          insert = sel ? sel.split("\n").map((l, i) => (i + 1) + ". " + l).join("\n") : "1. بند جديد";
+        } else if (fmt === "callout") {
+          insert = "> " + (sel || "قاعدة هامة: اكتب الملاحظة هنا");
+        } else if (fmt === "verse") {
+          insert = sel ? sel : "الشطر الأول || الشطر الثاني";
+        } else if (fmt === "break") {
+          before = start > 0 && val[start - 1] !== "\n" ? "\n\n" : "\n";
+          insert = "---";
+          after = "\n\n";
+        }
+
+        const full = before + insert + after;
+        editorEl.setRangeText(full, start, end, "end");
+        state.text = editorEl.value;
+        saveState();
+        scheduleRender();
+        editorEl.focus();
+      }
+
+      function cleanupArabicText() {
+        let t = editorEl.value;
+        if (!t.trim()) return;
+        t = t
+          .replace(/\r\n/g, "\n")
+          .replace(/[ \t]+/g, " ")
+          .replace(/ *\n */g, "\n")
+          .replace(/\n{3,}/g, "\n\n")
+          .replace(/\s+([،؛:.؟!])/g, "$1")
+          .replace(/([،؛؟!])(?=[^\s\n\)\]"'»])/g, "$1 ")
+          .replace(/\s*,\s*/g, "، ")
+          .replace(/\?\s*/g, "؟ ");
+        editorEl.value = t.trim();
+        state.text = editorEl.value;
+        saveState();
+        renderPages();
+        showToast("تم تنظيف النص وترتيب علامات الترقيم العربية");
+      }
+
+      // Voice dictation (Arabic - Egypt)
+      function toggleVoiceDictation() {
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const btn = el("btn-voice");
+        const label = el("voice-label");
+
+        if (!SpeechRecognition) {
+          showToast("الإملاء الصوتي غير مدعوم في هذا المتصفح (استخدم Chrome أو Edge)");
+          return;
+        }
+
+        if (isRecording && recognition) {
+          recognition.stop();
+          return;
+        }
+
+        try {
+          recognition = new SpeechRecognition();
+          recognition.lang = "ar-EG";
+          recognition.continuous = true;
+          recognition.interimResults = false;
+
+          recognition.onstart = () => {
+            isRecording = true;
+            btn.classList.add("btn-recording");
+            label.textContent = "جاري الاستماع... (إيقاف)";
+            showToast("تحدث الآن بالعربي لإملاء الكلام");
+          };
+
+          recognition.onresult = (event) => {
+            let chunk = "";
+            for (let i = event.resultIndex; i < event.results.length; i++) {
+              if (event.results[i].isFinal) {
+                chunk += event.results[i][0].transcript + " ";
+              }
+            }
+            if (chunk.trim()) {
+              const cur = editorEl.value;
+              const spacer = cur && !cur.endsWith("\n") && !cur.endsWith(" ") ? " " : "";
+              editorEl.value = cur + spacer + chunk.trim();
+              state.text = editorEl.value;
+              saveState();
+              scheduleRender();
+            }
+          };
+
+          recognition.onerror = () => {
+            showToast("تعذر الوصول للميكروفون داخل هذه النافذة — يمكنك تحميل البرنامج وتشغيله في Chrome");
+          };
+
+          recognition.onend = () => {
+            isRecording = false;
+            btn.classList.remove("btn-recording");
+            label.textContent = "إملاء صوتي";
+          };
+
+          recognition.start();
+        } catch (err) {
+          showToast("تعذر تشغيل الإملاء الصوتي");
+        }
+      }
+
+      // Image Handling & Enhancement
+      function addImageFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+        if (!files.length) return;
+
+        let loaded = 0;
+        files.forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            images.push({
+              id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+              name: file.name || ("صورة " + (images.length + 1)),
+              dataUrl: e.target.result,
+              rotation: 0,
+              contrast: 100,
+              brightness: 100,
+              zoom: 1,
+              enhanced: false
+            });
+            loaded++;
+            if (loaded === files.length) {
+              if (activeImgIndex === -1) activeImgIndex = 0;
+              else activeImgIndex = images.length - 1;
+              renderImagesUI();
+              showToast("تمت إضافة " + fmtNum(files.length) + " صورة");
+            }
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderImagesUI() {
+        const strip = el("thumbs-strip");
+        const stageWrap = el("image-workspace");
+        const miniCard = el("mini-ref-card");
+
+        if (images.length === 0) {
+          strip.style.display = "none";
+          stageWrap.style.display = "none";
+          miniCard.style.display = "none";
+          activeImgIndex = -1;
+          return;
+        }
+
+        if (activeImgIndex < 0 || activeImgIndex >= images.length) activeImgIndex = 0;
+        const imgObj = images[activeImgIndex];
+
+        strip.style.display = "flex";
+        stageWrap.style.display = "flex";
+        miniCard.style.display = "block";
+
+        strip.innerHTML = images.map((item, idx) => (
+          '<div class="thumb-item' + (idx === activeImgIndex ? " active" : "") + '" data-idx="' + idx + '">' +
+            '<img src="' + item.dataUrl + '" alt="صورة ' + (idx + 1) + '" />' +
+            '<span class="thumb-idx">' + fmtNum(idx + 1) + "</span>" +
+          "</div>"
+        )).join("");
+
+        strip.querySelectorAll(".thumb-item").forEach((node) => {
+          node.addEventListener("click", () => {
+            activeImgIndex = Number(node.dataset.idx);
+            renderImagesUI();
+          });
+        });
+
+        const filterStr = "contrast(" + imgObj.contrast + "%) brightness(" + imgObj.brightness + "%)" + (imgObj.enhanced ? " grayscale(100%)" : "");
+        const activeImg = el("active-image");
+        activeImg.src = imgObj.dataUrl;
+        activeImg.style.filter = filterStr;
+        activeImg.style.transform = "rotate(" + imgObj.rotation + "deg)";
+        activeImg.style.width = (100 * imgObj.zoom) + "%";
+
+        el("img-contrast").value = imgObj.contrast;
+        el("img-contrast-val").textContent = imgObj.contrast + "%";
+        el("img-brightness").value = imgObj.brightness;
+        el("img-brightness-val").textContent = imgObj.brightness + "%";
+
+        el("mini-ref-img").src = imgObj.dataUrl;
+        el("mini-ref-img").style.filter = filterStr;
+        el("mini-ref-label").textContent = fmtNum(activeImgIndex + 1) + " / " + fmtNum(images.length);
+      }
+
+      // Render rotated/enhanced image to base64 JPEG for cleaner OCR
+      function prepareImageBase64(imgObj) {
+        return new Promise((resolve, reject) => {
+          const im = new Image();
+          im.onload = () => {
+            const maxDim = 1800;
+            const scale = Math.min(1, maxDim / Math.max(im.width, im.height));
+            const w = Math.round(im.width * scale);
+            const h = Math.round(im.height * scale);
+            const rad = ((imgObj.rotation % 360) + 360) % 360;
+            const swap = rad === 90 || rad === 270;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = swap ? h : w;
+            canvas.height = swap ? w : h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.filter = "contrast(" + imgObj.contrast + "%) brightness(" + imgObj.brightness + "%)" + (imgObj.enhanced ? " grayscale(100%)" : "");
+            ctx.translate(canvas.width / 2, canvas.height / 2);
+            ctx.rotate((rad * Math.PI) / 180);
+            ctx.drawImage(im, -w / 2, -h / 2, w, h);
+
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+            resolve(dataUrl.split(",")[1]);
+          };
+          im.onerror = () => reject(new Error("فشل تجهيز الصورة"));
+          im.src = imgObj.dataUrl;
+        });
+      }
+
+      function setOcrStatus(html, cls) {
+        const box = el("ocr-status");
+        if (!html) {
+          box.innerHTML = "";
+          return;
+        }
+        box.innerHTML = '<div class="notice ' + (cls || "") + '">' + html + "</div>";
+      }
+
+      async function callGeminiOcr(imgObj) {
+        const apiKey = (state.geminiKey || "").trim();
+        const model = state.geminiModel || "gemini-2.5-flash";
+        const base64 = await prepareImageBase64(imgObj);
+
+        const diacriticRule = state.ocrDiacritics
+          ? "حافظ على أي تشكيل مكتوب في الأصل."
+          : "اكتب النص بدون تشكيل.";
+
+        const prompt = [
+          "أنت خبير دقيق في تفريغ وقراءة الخط العربي المكتوب باليد (وخاصة الخط المصري والمدرسي).",
+          "قم بتحويل كل الكلام المكتوب في هذه الصورة إلى نص عربي مكتوب كمبيوتر بدقة تامة وبدون أي مقدمات أو تعليقات أو شرح.",
+          "قواعد التنسيق المطلوبة:",
+          "- ضع '# ' قبل العنوان الرئيسي إن وجد.",
+          "- ضع '## ' قبل العناوين الفرعية.",
+          "- ضع '- ' قبل النقاط.",
+          "- ضع '1. ' للقوائم المرقمة.",
+          "- إن كان هناك بيت شعر من شطرين، اكتبه في سطر واحد وبينهما ' || '.",
+          "- إن كانت هناك قاعدة أو ملاحظة بارزة، ضع '> ' في أول السطر.",
+          "- " + diacriticRule,
+          "- صحح فقط الأخطاء الواضحة في قراءة الحروف غير المنقوطة بما يوافق سياق اللغة العربية، ولا تختصر شيئاً من النص."
+        ].join("\n");
+
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: base64 } }
+              ]
+            }],
+            generationConfig: { temperature: 0.1 }
+          })
+        });
+
+        if (!resp.ok) {
+          let errMsg = "خطأ من الخادم (" + resp.status + ")";
+          try {
+            const errData = await resp.json();
+            if (errData && errData.error && errData.error.message) {
+              errMsg = errData.error.message;
+            }
+          } catch (_) {}
+          throw new Error(errMsg);
+        }
+
+        const data = await resp.json();
+        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+          ? data.candidates[0].content.parts.map((p) => p.text || "").join("").trim()
+          : "";
+
+        if (!text) throw new Error("لم يتم العثور على نص مقروء في الصورة.");
+        return text;
+      }
+
+      async function runOcrBatch(targetImages) {
+        if (isOcrBusy) return;
+        if (!targetImages || targetImages.length === 0) {
+          showToast("ارفع صورة خط اليد أولاً");
+          return;
+        }
+        if (!(state.geminiKey || "").trim()) {
+          setDesktopTab("ocr");
+          setMobileView("ocr");
+          el("api-details").open = true;
+          el("gemini-key").focus();
+          setOcrStatus("أدخل <strong>مفتاح Gemini API</strong> أولاً لتفعيل الاستخراج التلقائي من خط اليد، أو استخدم الإملاء الصوتي / التفريغ المباشر من تبويب المحرر.", "notice-warn");
+          return;
+        }
+
+        isOcrBusy = true;
+        el("btn-ocr-one").disabled = true;
+        el("btn-ocr-all").disabled = true;
+        el("ocr-progress-wrap").style.display = "block";
+        el("ocr-progress-fill").style.width = "10%";
+        setOcrStatus("جاري قراءة خط اليد بالذكاء الاصطناعي...", "");
+
+        const results = [];
+        try {
+          for (let i = 0; i < targetImages.length; i++) {
+            setOcrStatus("جاري قراءة الصورة " + fmtNum(i + 1) + " من " + fmtNum(targetImages.length) + "...", "");
+            const extracted = await callGeminiOcr(targetImages[i]);
+            results.push(extracted);
+            el("ocr-progress-fill").style.width = Math.round(((i + 1) / targetImages.length) * 100) + "%";
+          }
+
+          const joiner = state.ocrPagebreak ? "\n\n---\n\n" : "\n\n";
+          const combined = results.join(joiner);
+
+          // If current text is default sample, replace smoothly; otherwise append cleanly
+          if (state.text.trim() === DEFAULT_TEXT.trim() || !state.text.trim()) {
+            editorEl.value = combined;
+          } else {
+            editorEl.value = state.text.trim() + joiner + combined;
+          }
+          state.text = editorEl.value;
+          saveState();
+          renderPages();
+
+          setOcrStatus("تم استخراج النص من " + fmtNum(results.length) + " صورة وتنسيقه في الصفحات بنجاح ✓", "notice-ok");
+          showToast("تم تحويل خط اليد إلى نص منسق!");
+          setDesktopTab("editor");
+        } catch (err) {
+          const msg = err && err.message ? err.message : "";
+          if (/Failed to fetch|NetworkError|CSP|Load failed/i.test(msg)) {
+            setOcrStatus(
+              "نافذة المعاينة الحالية تمنع الاتصال الخارجي المباشر بـ Gemini API.<br />" +
+              "<strong>الحل السريع:</strong> اضغط زر <strong>تحميل البرنامج</strong> أعلى الشاشة ثم افتح الملف المحفوظ في متصفح Chrome أو Edge على جهازك، وسيعمل استخراج خط اليد فوراً بدون أي قيود.",
+              "notice-warn"
+            );
+          } else {
+            setOcrStatus("تعذر الاستخراج: " + escapeHtml(msg), "notice-err");
+          }
+        } finally {
+          isOcrBusy = false;
+          el("btn-ocr-one").disabled = false;
+          el("btn-ocr-all").disabled = false;
+          setTimeout(() => {
+            el("ocr-progress-wrap").style.display = "none";
+            el("ocr-progress-fill").style.width = "0%";
+          }, 900);
+        }
+      }
+
+      // Word (.doc) Export with true repeating header on every page
+      function exportWordDoc() {
+        const margin = MARGINS_MM[state.marginKey] || MARGINS_MM.normal;
+        const accent = state.bwMode ? "#111111" : "#9a6f1a";
+        const accentDark = state.bwMode ? "#000000" : "#6e4e10";
+        const accentSoft = state.bwMode ? "#f4f4f5" : "#faf5e8";
+        const accentBorder = state.bwMode ? "#333333" : "#c9a24b";
+        const fontName = state.fontKey === "modern" ? "Cairo, Tahoma, Arial" : (state.fontKey === "clean" ? "Arial, Tahoma" : "Amiri, Traditional Arabic, Arial");
+
+        const blocks = parseBlocks(state.text);
+        const bodyChunks = blocks.map((b) => {
+          if (b.type === "break") return '<br clear="all" style="page-break-before:always;" />';
+          if (b.type === "h1") return '<h1 style="text-align:center;color:' + accentDark + ";border-bottom:1.5pt solid " + accentBorder + ';padding-bottom:4pt;font-size:18pt;margin:10pt 0 8pt 0;">' + formatInline(b.text) + "</h1>";
+          if (b.type === "h2") return '<h2 style="color:' + accentDark + ";border-right:3pt solid " + accent + ';padding-right:6pt;font-size:14.5pt;margin:10pt 0 5pt 0;">' + formatInline(b.text) + "</h2>";
+          if (b.type === "callout") return '<table dir="rtl" style="width:100%;border-collapse:collapse;margin:8pt 0;"><tr><td style="background:' + accentSoft + ";border-right:4pt solid " + accent + ';padding:7pt 10pt;font-weight:bold;color:#1a1e24;">' + formatInline(b.text) + "</td></tr></table>";
+          if (b.type === "verse") return '<table dir="rtl" style="width:100%;border-collapse:collapse;margin:6pt 0;font-weight:bold;"><tr><td style="width:50%;text-align:center;border-left:1pt dashed ' + accentBorder + ';padding:3pt 6pt;">' + formatInline(b.p1) + '</td><td style="width:50%;text-align:center;padding:3pt 6pt;">' + formatInline(b.p2) + "</td></tr></table>";
+          if (b.type === "ul") return '<p style="margin:3pt 14pt 3pt 0;text-align:justify;">◆ ' + formatInline(b.text) + "</p>";
+          if (b.type === "ol") return '<p style="margin:3pt 14pt 3pt 0;text-align:justify;"><strong style="color:' + accentDark + ';">' + escapeHtml(b.num) + ".</strong> " + formatInline(b.text) + "</p>";
+          if (b.type === "spacer") return '<p style="margin:0;line-height:8pt;">&nbsp;</p>';
+          return '<p style="margin:0 0 6pt 0;text-align:justify;">' + formatInline(b.text) + "</p>";
+        }).join("\n");
+
+        let headerTable;
+        if (state.hdrStyle === "formal") {
+          headerTable =
+            '<table dir="rtl" style="width:100%;border-collapse:collapse;border-bottom:2pt solid ' + accent + ';">' +
+              '<tr>' +
+                '<td style="text-align:right;padding:4pt 2pt 6pt 2pt;">' +
+                  '<div style="font-size:15pt;font-weight:bold;color:' + accentDark + ';">' + escapeHtml(state.hdrTitle) + "</div>" +
+                  (state.hdrSub ? '<div style="font-size:10pt;color:#525866;margin-top:1pt;">' + escapeHtml(state.hdrSub) + "</div>" : "") +
+                "</td>" +
+                (state.hdrPhone
+                  ? '<td style="text-align:left;vertical-align:middle;padding:4pt 2pt 6pt 2pt;width:130pt;">' +
+                      '<span style="font-size:11.5pt;font-weight:bold;color:#111;background:' + accentSoft + ";border:1pt solid " + accentBorder + ';padding:3pt 8pt;direction:ltr;display:inline-block;">' + escapeHtml(state.hdrPhone) + "</span>" +
+                    "</td>"
+                  : "") +
+              "</tr>" +
+            "</table>";
+        } else if (state.hdrStyle === "minimal") {
+          headerTable =
+            '<table dir="rtl" style="width:100%;border-collapse:collapse;border-bottom:1.2pt solid #111111;">' +
+              '<tr><td style="text-align:center;padding:4pt 6pt 6pt 6pt;">' +
+                '<div style="font-size:15.5pt;font-weight:bold;color:#111111;">' + escapeHtml(state.hdrTitle) + "</div>" +
+                (state.hdrSub ? '<div style="font-size:10pt;color:#444;margin-top:1pt;">' + escapeHtml(state.hdrSub) + "</div>" : "") +
+                (state.hdrPhone ? '<div style="font-size:11.5pt;font-weight:bold;color:#111;margin-top:2pt;direction:ltr;">' + escapeHtml(state.hdrPhone) + "</div>" : "") +
+              "</td></tr>" +
+            "</table>";
+        } else {
+          headerTable =
+            '<table dir="rtl" style="width:100%;border-collapse:collapse;border:1.5pt solid ' + accentBorder + ";background:" + accentSoft + ';">' +
+              '<tr><td style="text-align:center;padding:7pt 10pt;">' +
+                '<div style="font-size:17pt;font-weight:bold;color:' + accentDark + ';">' + escapeHtml(state.hdrTitle) + "</div>" +
+                (state.hdrSub ? '<div style="font-size:10.5pt;color:#525866;margin-top:2pt;">' + escapeHtml(state.hdrSub) + "</div>" : "") +
+                (state.hdrPhone ? '<div style="font-size:12pt;font-weight:bold;color:#111;margin-top:3pt;direction:ltr;">' + escapeHtml(state.hdrPhone) + "</div>" : "") +
+              "</td></tr>" +
+            "</table>";
+        }
+
+        const docHtml =
+          '<html xmlns:o="urn:schemas-microsoft-com:office:office" ' +
+          'xmlns:w="urn:schemas-microsoft-com:office:word" ' +
+          'xmlns="http://www.w3.org/TR/REC-html40" dir="rtl" lang="ar">' +
+          "<head><meta charset='utf-8'><title>" + escapeHtml(state.hdrTitle) + "</title>" +
+          "<style>" +
+            "@page WordSection1 { size: 210mm 297mm; margin: " + (margin.top + 22) + "mm " + margin.x + "mm " + (margin.bottom + 10) + "mm " + margin.x + "mm; mso-header-margin: 8mm; mso-footer-margin: 8mm; mso-header: h1; mso-footer: f1; }" +
+            "div.WordSection1 { page: WordSection1; direction: rtl; text-align: right; font-family: " + fontName + "; font-size: " + state.fontSizePt + "pt; line-height: " + Math.round(state.lineHeight * 100) + "%; color: #1a1e24; }" +
+            "div#h1, div#f1 { mso-element: header-footer; }" +
+          "</style></head>" +
+          "<body dir='rtl' style='font-family:" + fontName + ";'>" +
+            "<div class='WordSection1'>" + bodyChunks + "</div>" +
+            "<div style='display:none;'>" +
+              "<div style='mso-element:header;' id='h1'>" + headerTable + "</div>" +
+              "<div style='mso-element:footer;' id='f1'>" +
+                "<table dir='rtl' style='width:100%;border-top:0.8pt solid #d1d5db;font-size:9.5pt;color:#525866;'><tr>" +
+                  "<td style='text-align:right;'>" + escapeHtml(state.footerText || "") + "</td>" +
+                  (state.footerNum ? "<td style='text-align:left;font-weight:bold;color:" + accentDark + ";'>صفحة <span style='mso-field-code:\"PAGE\"'></span> من <span style='mso-field-code:\"NUMPAGES\"'></span></td>" : "<td></td>") +
+                "</tr></table>" +
+              "</div>" +
+            "</div>" +
+          "</body></html>";
+
+        const blob = new Blob(["\ufeff" + docHtml], { type: "application/msword;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "ملزمة_الاستاذ_حاتم_المفتاح_الذهبي.doc";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 500);
+        showToast("تم تصدير ملف Word بالترويسة في كل صفحة ✓");
+      }
+
+      // Download completely standalone HTML file (works offline + direct Gemini API in Chrome!)
+      function downloadStandaloneApp() {
+        const clone = document.documentElement.cloneNode(true);
+
+        // Inject crisp standalone light theme variables & Google Fonts for Cairo/Amiri
+        const head = clone.querySelector("head");
+        const fontLink = document.createElement("link");
+        fontLink.rel = "stylesheet";
+        fontLink.href = "https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800&display=swap";
+        head.appendChild(fontLink);
+
+        const themeStyle = document.createElement("style");
+        themeStyle.textContent =
+          ":root {" +
+            "--background: #f5f3ee;" +
+            "--content: #faf9f6;" +
+            "--card: #ffffff;" +
+            "--border: #e2ddd2;" +
+            "--card-border: #e2ddd2;" +
+            "--foreground: #1e2024;" +
+            "--muted-foreground: #646a75;" +
+            "--placeholder: #9ca3af;" +
+            "--primary: #9a6f1a;" +
+            "--primary-foreground: #ffffff;" +
+            "--secondary: #efeae0;" +
+            "--secondary-foreground: #27272a;" +
+            "--error: #dc2626;" +
+          "}";
+        head.insertBefore(themeStyle, head.firstChild);
+
+        // Clean runtime containers so file opens fresh
+        const clearIds = ["pages-container", "thumbs-strip", "ocr-status", "toast-root", "measure-sandbox"];
+        clearIds.forEach((id) => {
+          const n = clone.querySelector("#" + id);
+          if (n) n.innerHTML = "";
+        });
+
+        const fileHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+        const blob = new Blob([fileHtml], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "برنامج_الاستاذ_حاتم_المفتاح_الذهبي.html";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(a.href);
+          a.remove();
+        }, 500);
+        showToast("تم تحميل النسخة المستقلة — افتحها في Chrome أو Edge");
+      }
+
+      // Sync controls from state
+      function syncControlsFromState() {
+        editorEl.value = state.text;
+        el("hdr-title").value = state.hdrTitle;
+        el("hdr-phone").value = state.hdrPhone;
+        el("hdr-sub").value = state.hdrSub;
+        el("opt-bw").checked = !!state.bwMode;
+        el("opt-font").value = state.fontKey;
+        el("opt-margin").value = state.marginKey;
+        el("opt-size").value = state.fontSizePt;
+        el("opt-size-val").textContent = state.fontSizePt + "pt";
+        el("opt-lh").value = state.lineHeight;
+        el("opt-lh-val").textContent = Number(state.lineHeight).toFixed(2);
+        el("opt-frame").checked = !!state.frame;
+        el("opt-lined").checked = !!state.lined;
+        el("opt-watermark").checked = !!state.watermark;
+        el("opt-footer-num").checked = !!state.footerNum;
+        el("opt-num-style").value = state.numStyle;
+        el("ftr-text").value = state.footerText;
+        el("gemini-key").value = state.geminiKey || "";
+        el("gemini-model").value = state.geminiModel || "gemini-2.5-flash";
+        el("ocr-diacritics").checked = state.ocrDiacritics !== false;
+        el("ocr-pagebreak").checked = state.ocrPagebreak !== false;
+
+        document.querySelectorAll("#hdr-style-grid .style-choice").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.style === state.hdrStyle);
+        });
+      }
+
+      function bindEvents() {
+        // Desktop panel tabs
+        document.querySelectorAll(".panel-tab").forEach((btn) => {
+          btn.addEventListener("click", () => setDesktopTab(btn.dataset.tab));
+        });
+
+        // Mobile tabs
+        document.querySelectorAll(".mobile-tab").forEach((btn) => {
+          btn.addEventListener("click", () => setMobileView(btn.dataset.mtab));
+        });
+
+        // Top actions
+        el("btn-print").addEventListener("click", () => {
+          renderPages();
+          setTimeout(() => window.print(), 120);
+        });
+        el("btn-export-word").addEventListener("click", exportWordDoc);
+        el("btn-download-app").addEventListener("click", downloadStandaloneApp);
+
+        // Editor input
+        editorEl.addEventListener("input", () => {
+          state.text = editorEl.value;
+          saveState();
+          scheduleRender();
+        });
+
+        document.querySelectorAll(".fmt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => insertFormatting(btn.dataset.fmt));
+        });
+
+        el("btn-voice").addEventListener("click", toggleVoiceDictation);
+        el("btn-cleanup").addEventListener("click", cleanupArabicText);
+        el("btn-copy-text").addEventListener("click", () => {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(editorEl.value).then(
+              () => showToast("تم نسخ النص"),
+              () => showToast("حدد النص وانسخه بـ Ctrl+C")
+            );
+          } else {
+            editorEl.select();
+            document.execCommand("copy");
+            showToast("تم نسخ النص");
+          }
+        });
+        el("btn-load-sample").addEventListener("click", () => {
+          editorEl.value = DEFAULT_TEXT;
+          state.text = DEFAULT_TEXT;
+          saveState();
+          renderPages();
+          showToast("تم تحميل المثال الجاهز");
+        });
+        el("btn-clear-text").addEventListener("click", () => {
+          if (!editorEl.value.trim()) return;
+          if (!confirm("هل تريد مسح النص بالكامل؟")) return;
+          editorEl.value = "";
+          state.text = "";
+          saveState();
+          renderPages();
+        });
+
+        // Header & page settings
+        const bindText = (id, key) => {
+          el(id).addEventListener("input", () => {
+            state[key] = el(id).value;
+            saveState();
+            scheduleRender();
+          });
+        };
+        bindText("hdr-title", "hdrTitle");
+        bindText("hdr-phone", "hdrPhone");
+        bindText("hdr-sub", "hdrSub");
+        bindText("ftr-text", "footerText");
+        bindText("gemini-key", "geminiKey");
+
+        el("gemini-model").addEventListener("change", () => {
+          state.geminiModel = el("gemini-model").value;
+          saveState();
+        });
+        el("ocr-diacritics").addEventListener("change", () => {
+          state.ocrDiacritics = el("ocr-diacritics").checked;
+          saveState();
+        });
+        el("ocr-pagebreak").addEventListener("change", () => {
+          state.ocrPagebreak = el("ocr-pagebreak").checked;
+          saveState();
+        });
+
+        document.querySelectorAll("#hdr-style-grid .style-choice").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.hdrStyle = btn.dataset.style;
+            document.querySelectorAll("#hdr-style-grid .style-choice").forEach((b) => {
+              b.classList.toggle("active", b === btn);
+            });
+            saveState();
+            renderPages();
+          });
+        });
+
+        const bindCheck = (id, key) => {
+          el(id).addEventListener("change", () => {
+            state[key] = el(id).checked;
+            saveState();
+            renderPages();
+          });
+        };
+        bindCheck("opt-bw", "bwMode");
+        bindCheck("opt-frame", "frame");
+        bindCheck("opt-lined", "lined");
+        bindCheck("opt-watermark", "watermark");
+        bindCheck("opt-footer-num", "footerNum");
+
+        const bindSelect = (id, key) => {
+          el(id).addEventListener("change", () => {
+            state[key] = el(id).value;
+            saveState();
+            renderPages();
+          });
+        };
+        bindSelect("opt-font", "fontKey");
+        bindSelect("opt-margin", "marginKey");
+        bindSelect("opt-num-style", "numStyle");
+
+        el("opt-size").addEventListener("input", () => {
+          state.fontSizePt = Number(el("opt-size").value);
+          el("opt-size-val").textContent = state.fontSizePt + "pt";
+          saveState();
+          scheduleRender();
+        });
+
+        el("opt-lh").addEventListener("input", () => {
+          state.lineHeight = Number(el("opt-lh").value);
+          el("opt-lh-val").textContent = state.lineHeight.toFixed(2);
+          saveState();
+          scheduleRender();
+        });
+
+        // Preview zoom controls
+        el("btn-zoom-fit").addEventListener("click", () => {
+          zoomMode = "fit";
+          applyPreviewZoom();
+        });
+        el("btn-zoom-in").addEventListener("click", () => {
+          const cur = zoomMode === "fit" ? Math.min(1, Math.max(0.3, (previewScroll.clientWidth - 32) / (A4_W_MM * MM_TO_PX))) : Number(zoomMode);
+          zoomMode = Math.min(1.4, Math.round((cur + 0.1) * 10) / 10);
+          applyPreviewZoom();
+        });
+        el("btn-zoom-out").addEventListener("click", () => {
+          const cur = zoomMode === "fit" ? Math.min(1, Math.max(0.3, (previewScroll.clientWidth - 32) / (A4_W_MM * MM_TO_PX))) : Number(zoomMode);
+          zoomMode = Math.max(0.35, Math.round((cur - 0.1) * 10) / 10);
+          applyPreviewZoom();
+        });
+
+        window.addEventListener("resize", () => {
+          if (zoomMode === "fit") applyPreviewZoom();
+        });
+
+        // Image dropzone & paste
+        const dropzone = el("dropzone");
+        const fileInput = el("file-input");
+
+        dropzone.addEventListener("click", () => fileInput.click());
+        dropzone.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            fileInput.click();
+          }
+        });
+        fileInput.addEventListener("change", (e) => {
+          addImageFiles(e.target.files);
+          fileInput.value = "";
+        });
+
+        ["dragenter", "dragover"].forEach((ev) => {
+          dropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            dropzone.classList.add("dragover");
+          });
+        });
+        ["dragleave", "drop"].forEach((ev) => {
+          dropzone.addEventListener(ev, (e) => {
+            e.preventDefault();
+            dropzone.classList.remove("dragover");
+          });
+        });
+        dropzone.addEventListener("drop", (e) => {
+          if (e.dataTransfer && e.dataTransfer.files) {
+            addImageFiles(e.dataTransfer.files);
+          }
+        });
+
+        document.addEventListener("paste", (e) => {
+          const items = e.clipboardData && e.clipboardData.items;
+          if (!items) return;
+          const imgFiles = [];
+          for (let i = 0; i < items.length; i++) {
+            if (items[i].type.startsWith("image/")) {
+              const f = items[i].getAsFile();
+              if (f) imgFiles.push(f);
+            }
+          }
+          if (imgFiles.length > 0) {
+            addImageFiles(imgFiles);
+            setDesktopTab("ocr");
+          }
+        });
+
+        // Image toolbar
+        el("btn-img-rot-l").addEventListener("click", () => {
+          if (!images[activeImgIndex]) return;
+          images[activeImgIndex].rotation = (images[activeImgIndex].rotation - 90) % 360;
+          renderImagesUI();
+        });
+        el("btn-img-rot-r").addEventListener("click", () => {
+          if (!images[activeImgIndex]) return;
+          images[activeImgIndex].rotation = (images[activeImgIndex].rotation + 90) % 360;
+          renderImagesUI();
+        });
+        el("btn-img-zoom-in").addEventListener("click", () => {
+          if (!images[activeImgIndex]) return;
+          images[activeImgIndex].zoom = Math.min(2.6, images[activeImgIndex].zoom + 0.2);
+          renderImagesUI();
+        });
+        el("btn-img-zoom-out").addEventListener("click", () => {
+          if (!images[activeImgIndex]) return;
+          images[activeImgIndex].zoom = Math.max(0.6, images[activeImgIndex].zoom - 0.2);
+          renderImagesUI();
+        });
+        el("btn-img-enhance").addEventListener("click", () => {
+          const im = images[activeImgIndex];
+          if (!im) return;
+          im.enhanced = !im.enhanced;
+          if (im.enhanced) {
+            im.contrast = 165;
+            im.brightness = 112;
+          } else {
+            im.contrast = 100;
+            im.brightness = 100;
+          }
+          renderImagesUI();
+        });
+        el("btn-img-del").addEventListener("click", () => {
+          if (activeImgIndex < 0) return;
+          images.splice(activeImgIndex, 1);
+          if (activeImgIndex >= images.length) activeImgIndex = images.length - 1;
+          renderImagesUI();
+        });
+
+        el("img-contrast").addEventListener("input", () => {
+          if (!images[activeImgIndex]) return;
+          images[activeImgIndex].contrast = Number(el("img-contrast").value);
+          renderImagesUI();
+        });
+        el("img-brightness").addEventListener("input", () => {
+          if (!images[activeImgIndex]) return;
+          images[activeImgIndex].brightness = Number(el("img-brightness").value);
+          renderImagesUI();
+        });
+
+        // Reading ruler
+        const imageStage = el("image-stage");
+        const ruler = el("reading-ruler");
+        el("btn-img-ruler").addEventListener("click", () => {
+          imageStage.classList.toggle("ruler-on");
+        });
+        const moveRuler = (clientY) => {
+          if (!imageStage.classList.contains("ruler-on")) return;
+          const rect = imageStage.getBoundingClientRect();
+          const y = clientY - rect.top + imageStage.scrollTop - 14;
+          ruler.style.top = Math.max(0, y) + "px";
+        };
+        imageStage.addEventListener("mousemove", (e) => moveRuler(e.clientY));
+        imageStage.addEventListener("touchmove", (e) => {
+          if (e.touches && e.touches[0]) moveRuler(e.touches[0].clientY);
+        }, { passive: true });
+
+        // OCR buttons
+        el("btn-ocr-one").addEventListener("click", () => {
+          if (images[activeImgIndex]) runOcrBatch([images[activeImgIndex]]);
+        });
+        el("btn-ocr-all").addEventListener("click", () => runOcrBatch(images.slice()));
+        el("btn-mini-ocr").addEventListener("click", () => {
+          if (images[activeImgIndex]) runOcrBatch([images[activeImgIndex]]);
+        });
+        el("btn-mini-open-ocr").addEventListener("click", () => {
+          setDesktopTab("ocr");
+          setMobileView("ocr");
+        });
+      }
+
+      // Initialize
+      syncControlsFromState();
+      bindEvents();
+      renderPages();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderPages());
+      }
+    })();
+  </script>
+
+  <div id="install-modal" class="install-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="install-title">
+    <div class="install-modal">
+      <div class="install-modal-head">
+        <img src="./icons/icon-192.png" alt="المفتاح الذهبي" />
+        <div>
+          <h2 id="install-title" style="margin:0;font-size:16px;">تثبيت «المفتاح الذهبي» كأيقونة</h2>
+          <div style="font-size:12px;color:var(--muted-foreground);">يظهر على شاشة تليفونك زي أي تطبيق</div>
+        </div>
+      </div>
+      <div id="install-guide-body"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="btn-close-install" class="btn btn-primary" type="button">تمام، فهمت</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="pwa-script">
+    (function () {
+      let deferredPrompt = null;
+      const installBtn = document.getElementById("btn-install-app");
+      const modal = document.getElementById("install-modal");
+      const body = document.getElementById("install-guide-body");
+      const closeBtn = document.getElementById("btn-close-install");
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isStandalone && installBtn) {
+        installBtn.style.display = "none";
+      }
+
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn && !isStandalone) installBtn.style.display = "inline-flex";
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        if (installBtn) installBtn.style.display = "none";
+      });
+
+      function showInstallGuide() {
+        const ua = navigator.userAgent || "";
+        const isIOS = /iPhone|iPad|iPod/i.test(ua);
+        if (isIOS) {
+          body.innerHTML =
+            '<ol class="install-steps">' +
+              '<li>افتح هذا الرابط من متصفح <strong>Safari</strong>.</li>' +
+              '<li>اضغط زر <strong>المشاركة</strong> (مربع طالع منه سهم لفوق ⬆️) أسفل الشاشة.</li>' +
+              '<li>انزل تحت واختار <strong>«إضافة إلى الشاشة الرئيسية» (Add to Home Screen)</strong>.</li>' +
+              '<li>اضغط <strong>«إضافة» (Add)</strong> — هيظهر بأيقونة المفتاح الذهبي فوراً!</li>' +
+            '</ol>';
+        } else {
+          body.innerHTML =
+            '<ol class="install-steps">' +
+              '<li>افتح هذا الرابط من متصفح <strong>Chrome</strong>.</li>' +
+              '<li>اضغط زر <strong>الثلاث نقاط (⋮)</strong> أعلى يمين/يسار المتصفح.</li>' +
+              '<li>اختار <strong>«تثبيت التطبيق»</strong> أو <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</li>' +
+              '<li>اضغط <strong>«تثبيت»</strong> — هيظهر بأيقونة المفتاح الذهبي على الشاشة!</li>' +
+            '</ol>';
+        }
+        modal.classList.add("open");
+      }
+
+      if (installBtn) {
+        installBtn.addEventListener("click", async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+          } else {
+            showInstallGuide();
+          }
+        });
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener("click", () => modal.classList.remove("open"));
+      }
+      if (modal) {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) modal.classList.remove("open");
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
