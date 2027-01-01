@@ -1536,11 +1536,15 @@
               </div>
             </div>
 
+            <button id="btn-reset-session-ocr" class="btn btn-danger" type="button" style="width:100%; border-color:var(--error);">
+              بدء جلسة جديدة / تصفير
+            </button>
+
             <details id="api-details" class="acc">
               <summary>إعداد مفتاح Gemini لقراءة خط اليد تلقائياً (مجاني)</summary>
               <div class="acc-body">
                 <div class="notice">
-                  لأعلى دقة في قراءة <strong>خط اليد العربي والمصري</strong>، يستخدم البرنامج خدمة Gemini Vision مباشرة من جهازك (المفتاح يُحفظ محلياً في متصفحك فقط ولا يُرسل لأي طرف ثالث).
+                  لأعلى دقة في قراءة <strong>خط اليد العربي والمصري</strong>، يستخدم البرنامج واجهة <strong>Gemini Interactions API</strong> مباشرة من جهازك (المفتاح يُحفظ محلياً في متصفحك فقط ولا يُرسل لأي طرف ثالث).
                   <br />
                   ملاحظة: لو ظهرت رسالة تمنع الاتصال داخل نافذة المعاينة، اضغط زر <strong>تحميل البرنامج</strong> أعلى الشاشة وافتح الملف في متصفح Chrome أو Edge على جهازك.
                 </div>
@@ -1551,10 +1555,17 @@
                 <div class="field-group">
                   <label class="field-label" for="gemini-model">النموذج</label>
                   <select id="gemini-model" class="select" dir="ltr">
-                    <option value="gemini-2.5-flash">gemini-2.5-flash (الأدق والأسرع)</option>
-                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-                    <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                    <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (الافتراضي — الأسرع والأوفر)</option>
+                    <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+                    <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+                    <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                    <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
+                    <option value="__custom__">نموذج مخصص (إدخال يدوي)</option>
                   </select>
+                </div>
+                <div id="gemini-custom-model-wrap" class="field-group" style="display:none;">
+                  <label class="field-label" for="gemini-custom-model">اسم النموذج المخصص (Custom Model)</label>
+                  <input id="gemini-custom-model" class="input" type="text" dir="ltr" placeholder="مثال: gemini-3.5-flash-lite" autocomplete="off" />
                 </div>
                 <div style="font-size:12px; color:var(--muted-foreground);">
                   يمكنك الحصول على مفتاح مجاني من موقع Google AI Studio خلال دقيقة واحدة.
@@ -1594,6 +1605,7 @@
               <button id="btn-copy-text" class="btn btn-sm" type="button">نسخ</button>
               <button id="btn-load-sample" class="btn btn-sm" type="button">مثال جاهز</button>
               <button id="btn-clear-text" class="btn btn-sm btn-danger" type="button">مسح الكل</button>
+              <button id="btn-reset-session-editor" class="btn btn-sm btn-danger" type="button" style="border-color:var(--error);">بدء جلسة جديدة / تصفير</button>
             </div>
 
             <div class="field-group" style="gap:0;">
@@ -1847,13 +1859,18 @@
         numStyle: "ar",
         footerText: "مع أطيب التمنيات بالتوفيق والنجاح",
         geminiKey: "",
-        geminiModel: "gemini-2.5-flash",
+        geminiModel: "gemini-3.5-flash-lite",
+        geminiCustomModel: "",
         ocrDiacritics: true,
         ocrPagebreak: true
       };
 
+      const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+      const DEPRECATED_GEMINI_MODELS = new Set(["gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]);
+
       let state = loadState();
-      let images = []; // { id, name, dataUrl, rotation, contrast, brightness, zoom }
+      let images = []; // { id, file, name, size, lastModified, objectUrl, rotation, contrast, brightness, zoom, enhanced, ocrText }
+      let ocrCache = {}; // keyed strictly by file.name + file.size + file.lastModified + selectedModel
       let activeImgIndex = -1;
       let zoomMode = "fit"; // "fit" or numeric scale
       let renderedPageCount = 0;
@@ -1874,10 +1891,34 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return Object.assign({}, DEFAULT_STATE);
           const parsed = JSON.parse(raw);
-          return Object.assign({}, DEFAULT_STATE, parsed);
+          const merged = Object.assign({}, DEFAULT_STATE, parsed);
+          if (!merged.geminiModel || DEPRECATED_GEMINI_MODELS.has(merged.geminiModel)) {
+            merged.geminiModel = DEFAULT_GEMINI_MODEL;
+          }
+          if (typeof merged.geminiCustomModel !== "string") {
+            merged.geminiCustomModel = "";
+          }
+          return merged;
         } catch (e) {
           return Object.assign({}, DEFAULT_STATE);
         }
+      }
+
+      function getSelectedModel() {
+        if (state.geminiModel === "__custom__") {
+          return (state.geminiCustomModel || "").trim();
+        }
+        return (state.geminiModel || "").trim() || DEFAULT_GEMINI_MODEL;
+      }
+
+      function updateCustomModelVisibility() {
+        const wrap = el("gemini-custom-model-wrap");
+        if (!wrap) return;
+        wrap.style.display = state.geminiModel === "__custom__" ? "flex" : "none";
+      }
+
+      function buildOcrCacheKey(imgObj, model) {
+        return String(imgObj.name || "") + "::" + String(imgObj.size || 0) + "::" + String(imgObj.lastModified || 0) + "::" + String(model || "");
       }
 
       function saveState() {
@@ -2466,35 +2507,126 @@
         }
       }
 
-      // Image Handling & Enhancement
+      // Image Handling, ObjectURL Lifecycle & OCR Cache
+      function revokeImageObjectUrl(imgObj) {
+        if (imgObj && imgObj.objectUrl) {
+          try { URL.revokeObjectURL(imgObj.objectUrl); } catch (_) {}
+          imgObj.objectUrl = "";
+        }
+      }
+
+      function deleteImageCacheEntries(imgObj) {
+        if (!imgObj) return;
+        const prefix = String(imgObj.name || "") + "::" + String(imgObj.size || 0) + "::" + String(imgObj.lastModified || 0) + "::";
+        Object.keys(ocrCache).forEach((k) => {
+          if (k.startsWith(prefix)) delete ocrCache[k];
+        });
+      }
+
+      function clearAllImages(options) {
+        const opts = options || {};
+        images.forEach((im) => revokeImageObjectUrl(im));
+        images = [];
+        activeImgIndex = -1;
+        ocrCache = {};
+
+        const fileInput = el("file-input");
+        if (fileInput) fileInput.value = "";
+
+        const strip = el("thumbs-strip");
+        if (strip) strip.innerHTML = "";
+        const activeImg = el("active-image");
+        if (activeImg) {
+          activeImg.removeAttribute("src");
+          activeImg.style.filter = "";
+          activeImg.style.transform = "";
+        }
+        const miniImg = el("mini-ref-img");
+        if (miniImg) {
+          miniImg.removeAttribute("src");
+          miniImg.style.filter = "";
+        }
+        if (!opts.keepStatus) {
+          setOcrStatus("", "");
+        }
+        renderImagesUI();
+      }
+
+      async function resetSession() {
+        if (!confirm("هل تريد بدء جلسة جديدة وتصفير كل الصور والنصوص والتخزين المحلي؟\n(سيتم الإبقاء على مفتاح Gemini API فقط)")) {
+          return;
+        }
+        const savedApiKey = ((el("gemini-key") && el("gemini-key").value) || state.geminiKey || "").trim();
+
+        // 1. Revoke all ObjectURLs and clear image/preview/cache memory
+        clearAllImages();
+
+        // 2. Clear localStorage and sessionStorage
+        try { localStorage.clear(); } catch (_) {}
+        try { sessionStorage.clear(); } catch (_) {}
+
+        // 3. Clear IndexedDB databases (best effort)
+        try {
+          if (window.indexedDB && typeof window.indexedDB.databases === "function") {
+            const dbs = await window.indexedDB.databases();
+            if (Array.isArray(dbs)) {
+              await Promise.all(dbs.map((db) => new Promise((res) => {
+                if (!db || !db.name) return res();
+                try {
+                  const req = window.indexedDB.deleteDatabase(db.name);
+                  req.onsuccess = req.onerror = req.onblocked = () => res();
+                } catch (_) {
+                  res();
+                }
+              })));
+            }
+          }
+        } catch (_) {}
+
+        // 4. Reset state keeping ONLY the API key
+        state = Object.assign({}, DEFAULT_STATE, {
+          text: "",
+          geminiKey: savedApiKey,
+          geminiModel: DEFAULT_GEMINI_MODEL,
+          geminiCustomModel: ""
+        });
+        saveState();
+        syncControlsFromState();
+        setOcrStatus("", "");
+        renderPages();
+        showToast("تم بدء جلسة جديدة وتصفير البيانات مع الإبقاء على مفتاح API فقط");
+      }
+
       function addImageFiles(fileList) {
-        const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+        const files = Array.from(fileList || []).filter((f) => f && f.type && f.type.startsWith("image/"));
         if (!files.length) return;
 
-        let loaded = 0;
-        files.forEach((file) => {
-          const reader = new FileReader();
-          reader.onload = (e) => {
-            images.push({
-              id: Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-              name: file.name || ("صورة " + (images.length + 1)),
-              dataUrl: e.target.result,
-              rotation: 0,
-              contrast: 100,
-              brightness: 100,
-              zoom: 1,
-              enhanced: false
-            });
-            loaded++;
-            if (loaded === files.length) {
-              if (activeImgIndex === -1) activeImgIndex = 0;
-              else activeImgIndex = images.length - 1;
-              renderImagesUI();
-              showToast("تمت إضافة " + fmtNum(files.length) + " صورة");
-            }
-          };
-          reader.readAsDataURL(file);
+        // Clear all old images, revoke old ObjectURLs, clear old previews & old OCR status/cache
+        clearAllImages();
+
+        files.forEach((file, idx) => {
+          const objectUrl = URL.createObjectURL(file);
+          images.push({
+            id: Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 7),
+            file: file,
+            name: file.name || ("image_" + (idx + 1)),
+            size: typeof file.size === "number" ? file.size : 0,
+            lastModified: typeof file.lastModified === "number" ? file.lastModified : Date.now(),
+            objectUrl: objectUrl,
+            rotation: 0,
+            contrast: 100,
+            brightness: 100,
+            zoom: 1,
+            enhanced: false,
+            ocrText: ""
+          });
         });
+
+        activeImgIndex = 0;
+        const fileInput = el("file-input");
+        if (fileInput) fileInput.value = "";
+        renderImagesUI();
+        showToast("تم تحميل " + fmtNum(files.length) + " صورة جديدة (تم تفريغ الصور القديمة)");
       }
 
       function renderImagesUI() {
@@ -2504,6 +2636,7 @@
 
         if (images.length === 0) {
           strip.style.display = "none";
+          strip.innerHTML = "";
           stageWrap.style.display = "none";
           miniCard.style.display = "none";
           activeImgIndex = -1;
@@ -2519,7 +2652,7 @@
 
         strip.innerHTML = images.map((item, idx) => (
           '<div class="thumb-item' + (idx === activeImgIndex ? " active" : "") + '" data-idx="' + idx + '">' +
-            '<img src="' + item.dataUrl + '" alt="صورة ' + (idx + 1) + '" />' +
+            '<img src="' + escapeHtml(item.objectUrl) + '" alt="صورة ' + (idx + 1) + '" />' +
             '<span class="thumb-idx">' + fmtNum(idx + 1) + "</span>" +
           "</div>"
         )).join("");
@@ -2533,7 +2666,7 @@
 
         const filterStr = "contrast(" + imgObj.contrast + "%) brightness(" + imgObj.brightness + "%)" + (imgObj.enhanced ? " grayscale(100%)" : "");
         const activeImg = el("active-image");
-        activeImg.src = imgObj.dataUrl;
+        activeImg.src = imgObj.objectUrl;
         activeImg.style.filter = filterStr;
         activeImg.style.transform = "rotate(" + imgObj.rotation + "deg)";
         activeImg.style.width = (100 * imgObj.zoom) + "%";
@@ -2543,7 +2676,7 @@
         el("img-brightness").value = imgObj.brightness;
         el("img-brightness-val").textContent = imgObj.brightness + "%";
 
-        el("mini-ref-img").src = imgObj.dataUrl;
+        el("mini-ref-img").src = imgObj.objectUrl;
         el("mini-ref-img").style.filter = filterStr;
         el("mini-ref-label").textContent = fmtNum(activeImgIndex + 1) + " / " + fmtNum(images.length);
       }
@@ -2551,6 +2684,9 @@
       // Render rotated/enhanced image to base64 JPEG for cleaner OCR
       function prepareImageBase64(imgObj) {
         return new Promise((resolve, reject) => {
+          if (!imgObj || !imgObj.objectUrl) {
+            return reject(new Error("لا توجد صورة صالحة للقراءة."));
+          }
           const im = new Image();
           im.onload = () => {
             const maxDim = 1800;
@@ -2575,12 +2711,13 @@
             resolve(dataUrl.split(",")[1]);
           };
           im.onerror = () => reject(new Error("فشل تجهيز الصورة"));
-          im.src = imgObj.dataUrl;
+          im.src = imgObj.objectUrl;
         });
       }
 
       function setOcrStatus(html, cls) {
         const box = el("ocr-status");
+        if (!box) return;
         if (!html) {
           box.innerHTML = "";
           return;
@@ -2588,9 +2725,40 @@
         box.innerHTML = '<div class="notice ' + (cls || "") + '">' + html + "</div>";
       }
 
-      async function callGeminiOcr(imgObj) {
+      function extractInteractionText(data) {
+        if (!data) return "";
+        if (typeof data.output_text === "string" && data.output_text.trim()) {
+          return data.output_text.trim();
+        }
+        if (Array.isArray(data.steps)) {
+          const parts = [];
+          for (const step of data.steps) {
+            if (step && step.type === "model_output" && Array.isArray(step.content)) {
+              for (const block of step.content) {
+                if (block && block.type === "text" && typeof block.text === "string") {
+                  parts.push(block.text);
+                }
+              }
+            }
+          }
+          if (parts.length) return parts.join("").trim();
+        }
+        if (Array.isArray(data.outputs)) {
+          const parts = data.outputs
+            .filter((o) => o && o.type === "text" && typeof o.text === "string")
+            .map((o) => o.text);
+          if (parts.length) return parts.join("").trim();
+        }
+        return "";
+      }
+
+      async function callGeminiOcr(imgObj, model) {
         const apiKey = (state.geminiKey || "").trim();
-        const model = state.geminiModel || "gemini-2.5-flash";
+        const selectedModel = (model || getSelectedModel()).trim();
+        if (!selectedModel) {
+          throw new Error("يرجى اختيار نموذج Gemini أو إدخال اسم النموذج المخصص أولاً.");
+        }
+
         const base64 = await prepareImageBase64(imgObj);
 
         const diacriticRule = state.ocrDiacritics
@@ -2611,38 +2779,47 @@
           "- صحح فقط الأخطاء الواضحة في قراءة الحروف غير المنقوطة بما يوافق سياق اللغة العربية، ولا تختصر شيئاً من النص."
         ].join("\n");
 
-        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+        const url = "https://generativelanguage.googleapis.com/v1beta/interactions";
         const resp = await fetch(url, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey
+          },
           body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inline_data: { mime_type: "image/jpeg", data: base64 } }
-              ]
-            }],
-            generationConfig: { temperature: 0.1 }
+            model: selectedModel,
+            store: false,
+            input: [
+              { type: "text", text: prompt },
+              { type: "image", mime_type: "image/jpeg", data: base64 }
+            ]
           })
         });
 
         if (!resp.ok) {
-          let errMsg = "خطأ من الخادم (" + resp.status + ")";
+          const rawBody = await resp.text().catch(() => "");
+          let detail = rawBody;
           try {
-            const errData = await resp.json();
+            const errData = JSON.parse(rawBody);
             if (errData && errData.error && errData.error.message) {
-              errMsg = errData.error.message;
+              detail = errData.error.message + (errData.error.status ? " [" + errData.error.status + "]" : "");
+            } else if (errData && Array.isArray(errData.errors) && errData.errors.length) {
+              detail = errData.errors.map((e) => (e && e.message) ? e.message : JSON.stringify(e)).join(" | ");
             }
           } catch (_) {}
-          throw new Error(errMsg);
+          throw new Error("HTTP " + resp.status + (resp.statusText ? " " + resp.statusText : "") + (detail ? " — " + detail : ""));
         }
 
         const data = await resp.json();
-        const text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
-          ? data.candidates[0].content.parts.map((p) => p.text || "").join("").trim()
-          : "";
+        if (data && (data.status === "failed" || (Array.isArray(data.errors) && data.errors.length))) {
+          const errDetail = Array.isArray(data.errors)
+            ? data.errors.map((e) => (e && e.message) ? e.message : JSON.stringify(e)).join(" | ")
+            : (data.status || "failed");
+          throw new Error("HTTP " + resp.status + " (status: " + (data.status || "failed") + ") — " + errDetail);
+        }
 
-        if (!text) throw new Error("لم يتم العثور على نص مقروء في الصورة.");
+        const text = extractInteractionText(data);
+        if (!text) throw new Error("لم يتم العثور على نص مقروء في الصورة (نموذج: " + selectedModel + ").");
         return text;
       }
 
@@ -2661,18 +2838,39 @@
           return;
         }
 
+        const selectedModel = getSelectedModel();
+        if (!selectedModel) {
+          setDesktopTab("ocr");
+          setMobileView("ocr");
+          el("api-details").open = true;
+          el("gemini-custom-model").focus();
+          setOcrStatus("أدخل اسم النموذج المخصص أولاً (مثال: <code>gemini-3.5-flash-lite</code>).", "notice-warn");
+          return;
+        }
+
         isOcrBusy = true;
         el("btn-ocr-one").disabled = true;
         el("btn-ocr-all").disabled = true;
         el("ocr-progress-wrap").style.display = "block";
         el("ocr-progress-fill").style.width = "10%";
-        setOcrStatus("جاري قراءة خط اليد بالذكاء الاصطناعي...", "");
+
+        // Clear any previous OCR text/cache for these images BEFORE sending new requests
+        targetImages.forEach((im) => {
+          const k = buildOcrCacheKey(im, selectedModel);
+          delete ocrCache[k];
+          im.ocrText = "";
+        });
+        setOcrStatus("جاري قراءة خط اليد بالنموذج <code>" + escapeHtml(selectedModel) + "</code>...", "");
 
         const results = [];
         try {
           for (let i = 0; i < targetImages.length; i++) {
-            setOcrStatus("جاري قراءة الصورة " + fmtNum(i + 1) + " من " + fmtNum(targetImages.length) + "...", "");
-            const extracted = await callGeminiOcr(targetImages[i]);
+            const im = targetImages[i];
+            const cacheKey = buildOcrCacheKey(im, selectedModel);
+            setOcrStatus("جاري قراءة الصورة " + fmtNum(i + 1) + " من " + fmtNum(targetImages.length) + " بالنموذج <code>" + escapeHtml(selectedModel) + "</code>...", "");
+            const extracted = await callGeminiOcr(im, selectedModel);
+            im.ocrText = extracted;
+            ocrCache[cacheKey] = extracted;
             results.push(extracted);
             el("ocr-progress-fill").style.width = Math.round(((i + 1) / targetImages.length) * 100) + "%";
           }
@@ -2690,19 +2888,24 @@
           saveState();
           renderPages();
 
-          setOcrStatus("تم استخراج النص من " + fmtNum(results.length) + " صورة وتنسيقه في الصفحات بنجاح ✓", "notice-ok");
+          setOcrStatus("تم استخراج النص من " + fmtNum(results.length) + " صورة بالنموذج <code>" + escapeHtml(selectedModel) + "</code> وتنسيقه في الصفحات بنجاح ✓", "notice-ok");
           showToast("تم تحويل خط اليد إلى نص منسق!");
           setDesktopTab("editor");
         } catch (err) {
-          const msg = err && err.message ? err.message : "";
+          const msg = err && err.message ? err.message : String(err || "Unknown error");
           if (/Failed to fetch|NetworkError|CSP|Load failed/i.test(msg)) {
             setOcrStatus(
-              "نافذة المعاينة الحالية تمنع الاتصال الخارجي المباشر بـ Gemini API.<br />" +
-              "<strong>الحل السريع:</strong> اضغط زر <strong>تحميل البرنامج</strong> أعلى الشاشة ثم افتح الملف المحفوظ في متصفح Chrome أو Edge على جهازك، وسيعمل استخراج خط اليد فوراً بدون أي قيود.",
+              "تعذر الاتصال المباشر بـ Gemini Interactions API:<br />" +
+              '<div style="direction:ltr;text-align:left;unicode-bidi:plaintext;white-space:pre-wrap;word-break:break-word;margin-top:4px;font-family:monospace;font-size:12px;">' + escapeHtml(msg) + "</div>" +
+              "<strong>الحل السريع:</strong> اضغط زر <strong>تحميل البرنامج</strong> أعلى الشاشة ثم افتح الملف في Chrome أو Edge على جهازك (أو استخدم رابط GitHub Pages).",
               "notice-warn"
             );
           } else {
-            setOcrStatus("تعذر الاستخراج: " + escapeHtml(msg), "notice-err");
+            setOcrStatus(
+              "<strong>خطأ من Gemini API</strong> (النموذج: <code>" + escapeHtml(selectedModel) + "</code>):" +
+              '<div style="direction:ltr;text-align:left;unicode-bidi:plaintext;white-space:pre-wrap;word-break:break-word;margin-top:6px;font-family:monospace;font-size:12px;">' + escapeHtml(msg) + "</div>",
+              "notice-err"
+            );
           }
         } finally {
           isOcrBusy = false;
@@ -2880,7 +3083,19 @@
         el("opt-num-style").value = state.numStyle;
         el("ftr-text").value = state.footerText;
         el("gemini-key").value = state.geminiKey || "";
-        el("gemini-model").value = state.geminiModel || "gemini-2.5-flash";
+        const modelSel = el("gemini-model");
+        const validOpts = Array.from(modelSel.options).map((o) => o.value);
+        if (state.geminiModel === "__custom__" || (state.geminiModel && !validOpts.includes(state.geminiModel))) {
+          if (state.geminiModel !== "__custom__") {
+            state.geminiCustomModel = state.geminiModel;
+            state.geminiModel = "__custom__";
+          }
+          modelSel.value = "__custom__";
+        } else {
+          modelSel.value = state.geminiModel || DEFAULT_GEMINI_MODEL;
+        }
+        el("gemini-custom-model").value = state.geminiCustomModel || "";
+        updateCustomModelVisibility();
         el("ocr-diacritics").checked = state.ocrDiacritics !== false;
         el("ocr-pagebreak").checked = state.ocrPagebreak !== false;
 
@@ -2948,6 +3163,8 @@
           saveState();
           renderPages();
         });
+        el("btn-reset-session-ocr").addEventListener("click", resetSession);
+        el("btn-reset-session-editor").addEventListener("click", resetSession);
 
         // Header & page settings
         const bindText = (id, key) => {
@@ -2965,6 +3182,14 @@
 
         el("gemini-model").addEventListener("change", () => {
           state.geminiModel = el("gemini-model").value;
+          updateCustomModelVisibility();
+          saveState();
+          if (state.geminiModel === "__custom__") {
+            el("gemini-custom-model").focus();
+          }
+        });
+        el("gemini-custom-model").addEventListener("input", () => {
+          state.geminiCustomModel = el("gemini-custom-model").value.trim();
           saveState();
         });
         el("ocr-diacritics").addEventListener("change", () => {
@@ -3131,9 +3356,23 @@
         });
         el("btn-img-del").addEventListener("click", () => {
           if (activeImgIndex < 0) return;
+          const removed = images[activeImgIndex];
+          revokeImageObjectUrl(removed);
+          deleteImageCacheEntries(removed);
           images.splice(activeImgIndex, 1);
-          if (activeImgIndex >= images.length) activeImgIndex = images.length - 1;
-          renderImagesUI();
+          const fi = el("file-input");
+          if (fi) fi.value = "";
+          if (images.length === 0) {
+            clearAllImages();
+          } else {
+            if (activeImgIndex >= images.length) activeImgIndex = images.length - 1;
+            setOcrStatus("", "");
+            renderImagesUI();
+          }
+        });
+
+        window.addEventListener("beforeunload", () => {
+          images.forEach((im) => revokeImageObjectUrl(im));
         });
 
         el("img-contrast").addEventListener("input", () => {
